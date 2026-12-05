@@ -1,0 +1,175 @@
+<UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:m="clr-namespace:VisionCell.InspectionAdmin.Models" x:Class="VisionCell.InspectionAdmin.InspectionControlView" Background="{DynamicResource PageBrush}" Foreground="{DynamicResource InkBrush}" FontFamily="Malgun Gothic" FontSize="13" UseLayoutRounding="True">
+  <UserControl.Resources>
+    <ResourceDictionary><ResourceDictionary.MergedDictionaries><ResourceDictionary Source="pack://application:,,,/VisionCell.InspectionAdmin;component/Theme.xaml"/></ResourceDictionary.MergedDictionaries><Style TargetType="TextBox">
+      <Setter Property="Background" Value="{DynamicResource PanelBrush}"/>
+      <Setter Property="Foreground" Value="{DynamicResource InkBrush}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource EdgeBrush}"/>
+      <Setter Property="Padding" Value="6,4"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="Margin" Value="3"/>
+    </Style>
+    <Style TargetType="ComboBox" BasedOn="{StaticResource ConsoleAdminComboBox}"/>
+    <Style TargetType="CheckBox">
+      <Setter Property="Foreground" Value="{DynamicResource InkBrush}"/>
+      <Setter Property="Margin" Value="8"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+    </Style>
+    <Style TargetType="GroupBox" BasedOn="{StaticResource ConsoleGroupBox}"/>
+    <Style TargetType="TabItem" BasedOn="{StaticResource ConsoleTabItem}"/>
+    <Style TargetType="DataGrid">
+      <Setter Property="AutoGenerateColumns" Value="False"/>
+      <Setter Property="IsReadOnly" Value="True"/>
+      <Setter Property="CanUserAddRows" Value="False"/>
+      <Setter Property="CanUserDeleteRows" Value="False"/>
+      <Setter Property="Background" Value="{DynamicResource PageBrush}"/>
+      <Setter Property="Foreground" Value="{DynamicResource InkBrush}"/>
+      <Setter Property="RowBackground" Value="{DynamicResource PanelBrush}"/>
+      <Setter Property="AlternatingRowBackground" Value="{DynamicResource PageBrush}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource EdgeBrush}"/>
+      <Setter Property="GridLinesVisibility" Value="Horizontal"/>
+      <Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource EdgeBrush}"/>
+      <Setter Property="RowHeight" Value="29"/>
+      <Setter Property="HeadersVisibility" Value="Column"/>
+      <Setter Property="Margin" Value="4"/>
+    </Style>
+    <Style TargetType="DataGridColumnHeader">
+      <Setter Property="Background" Value="{DynamicResource BarBrush}"/>
+      <Setter Property="Foreground" Value="{DynamicResource InkBrush}"/>
+      <Setter Property="Padding" Value="7"/>
+    </Style>
+    <Style TargetType="DataGridCell" BasedOn="{StaticResource ConsoleGridCell}"/>
+    <Style x:Key="InspectionResultRow" TargetType="DataGridRow">
+      <Setter Property="BorderThickness" Value="0"/>
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding HasProblem}" Value="True">
+          <Setter Property="BorderBrush" Value="{DynamicResource BadBrush}"/>
+          <Setter Property="BorderThickness" Value="2"/>
+        </DataTrigger>
+        <Trigger Property="IsSelected" Value="True">
+          <Setter Property="Background" Value="{DynamicResource SelectedBrush}"/>
+          <Setter Property="Foreground" Value="{DynamicResource InkBrush}"/>
+        </Trigger>
+      </Style.Triggers>
+    </Style>
+  </ResourceDictionary></UserControl.Resources>
+  <Border Style="{DynamicResource EquipmentErrorFrame}" x:Name="ControlErrorOutline">
+<Grid Margin="14" Background="{DynamicResource PageBrush}">
+ <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+ <StackPanel Margin="4,0,4,12">
+  <DockPanel>
+   <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+    <Border BorderBrush="{DynamicResource EdgeBrush}" BorderThickness="1" Padding="10,5" Margin="0,0,12,0"><TextBlock Text="{Binding ConnectionBadge}" Foreground="{DynamicResource AmberBrush}" FontSize="12"/></Border>
+    <Button Content="▶ 검사 시작" Command="{Binding SetDriveCommand}" CommandParameter="{x:Static m:DriveState.Running}" Style="{DynamicResource InspectionStartButton}" IsEnabled="{Binding CanStartInspection}" Padding="12,6"/>
+    <Button Content="Ⅱ 일시정지" Command="{Binding SetDriveCommand}" CommandParameter="{x:Static m:DriveState.Paused}" Style="{DynamicResource InspectionPauseButton}" Padding="12,6" Margin="6,0" IsEnabled="{Binding Running}"/>
+    <Button Content="■ 검사 정지" Command="{Binding SetDriveCommand}" CommandParameter="{x:Static m:DriveState.Stopped}" Style="{DynamicResource InspectionStopButton}" Padding="12,6" IsEnabled="{Binding CanStopInspection}"/>
+   </StackPanel>
+   <TextBlock Text="검사 관리" FontSize="23" FontWeight="Bold"/>
+  </DockPanel>
+  <TextBlock Text="{Binding InspectionStateText}" FontSize="16" FontWeight="SemiBold" Margin="0,10,0,4"/>
+  <TextBlock Text="{Binding FriendlyRequestStatus}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"/>
+  <Button x:Name="ControlProblemBanner" Style="{DynamicResource ProblemBannerButton}" Command="{Binding OpenProblemCommand}" Visibility="{Binding HasProblemBanner, Converter={StaticResource Visible}}" Margin="0,10,0,0">
+   <StackPanel><TextBlock Text="{Binding ProblemBannerTitle}" FontWeight="Bold"/><TextBlock Text="{Binding ProblemBannerDetail}" FontSize="12" TextWrapping="Wrap" Margin="0,3,0,0"/></StackPanel>
+  </Button>
+ </StackPanel>
+ <TabControl x:Name="InspectionTabs" Grid.Row="1" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource EdgeBrush}">
+  <TabItem x:Name="DeviceStatusTab" Header="장비 상태·문제 점검">
+   <Grid Margin="10"><Grid.ColumnDefinitions><ColumnDefinition Width="1.08*"/><ColumnDefinition/></Grid.ColumnDefinitions>
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+    <GroupBox Header="연결·준비 상태"><StackPanel>
+     <UniformGrid Columns="2" Rows="4">
+      <TextBlock Text="검사 장치" Margin="4,6"/><TextBlock Text="{Binding DeviceStatus}"/>
+      <TextBlock Text="CAM 1 / CAM 2 / CAM 3" Margin="4,6"/><TextBlock><Run Text="{Binding Camera1Status, Mode=OneWay}"/><Run Text=" / "/><Run Text="{Binding Camera2Status, Mode=OneWay}"/><Run Text=" / "/><Run Text="{Binding Camera3Status, Mode=OneWay}"/></TextBlock>
+      <TextBlock Text="검사 준비 / 검사 기준" Margin="4,6"/><TextBlock><Run Text="{Binding ReadyStatus, Mode=OneWay}"/><Run Text=" / "/><Run Text="{Binding RecipeStatus, Mode=OneWay}"/></TextBlock>
+      <TextBlock Text="정지 신호" Margin="4,6"/><TextBlock Text="{Binding SafetyStatus}"/>
+     </UniformGrid>
+     <TextBlock Text="{Binding InterlockSummary}" Foreground="{DynamicResource AmberBrush}" Margin="4,8,4,0" TextWrapping="Wrap"/>
+     <Button Content="연결 상태 다시 확인" Command="{Binding DeviceStatusCommand}" IsEnabled="{Binding CanCheckDevice}" HorizontalAlignment="Left" Margin="4,10,0,0" Padding="12,6"/>
+    </StackPanel></GroupBox>
+    <GroupBox Grid.Row="1" Header="원인 해결 후 복구"><StackPanel>
+     <WrapPanel><Button Content="① 내용 확인" Command="{Binding AcknowledgeAlarmsCommand}" Padding="10,6" IsEnabled="{Binding CanResetInspection}"/>
+      <Button Content="② 복구 상태 확인" Command="{Binding CheckStatusCommand}" Padding="10,6" Margin="6,0" IsEnabled="{Binding CanResetInspection}"/>
+      <Button Content="③ 검사 다시 준비" Command="{Binding ResetInspectionCommand}" IsEnabled="{Binding CanResetInspection}" Padding="10,6"/>
+     </WrapPanel>
+     <TextBlock Text="{Binding RecoverySummary}" TextWrapping="Wrap" Margin="0,10,0,0" Foreground="{DynamicResource MutedBrush}"/>
+    </StackPanel></GroupBox>
+    <Grid Grid.Row="2"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+     <DockPanel Margin="5"><Button Content="카메라 연결 기록" Click="OpenConnectionHistory" DockPanel.Dock="Right" Padding="8,4"/><TextBlock Text="문제 기록" FontWeight="SemiBold"/></DockPanel>
+     <DataGrid Grid.Row="1" ItemsSource="{Binding InspectionAlarms}" SelectedItem="{Binding SelectedAlarm, Mode=TwoWay}" SelectionMode="Single">
+      <DataGrid.Columns><DataGridTextColumn Header="시각" Binding="{Binding Time}" Width="75" MinWidth="75"/><DataGridTextColumn Header="문제" Binding="{Binding DisplayTitle}" Width="*" MinWidth="200"/><DataGridTextColumn Header="상태" Binding="{Binding State}" Width="125" MinWidth="125"/></DataGrid.Columns>
+     </DataGrid>
+    </Grid>
+    <GroupBox Grid.Column="1" Grid.RowSpan="3" Header="원인과 해결 방법"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel>
+     <TextBlock Text="{Binding SelectedProblemTitle}" FontSize="17" FontWeight="Bold" TextWrapping="Wrap"><TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource InkBrush}"/><Style.Triggers><DataTrigger Binding="{Binding HasSelectedProblem}" Value="True"><Setter Property="Foreground" Value="{DynamicResource BadBrush}"/></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
+     <TextBlock Text="{Binding SelectedProblemState}" FontSize="11" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,8"/>
+     <TextBlock Text="원인" FontWeight="Bold" Margin="0,8,0,4"/><TextBlock Text="{Binding SelectedProblemCause}" TextWrapping="Wrap"/>
+     <TextBlock Text="처리 결과" FontWeight="Bold" Margin="0,16,0,4"/><TextBlock Text="{Binding SelectedProblemOutcome}" TextWrapping="Wrap"/>
+     <Button Content="해당 검사 결과 보기" Command="{Binding OpenSelectedProblemResultCommand}" IsEnabled="{Binding HasSelectedProblemResult}" HorizontalAlignment="Left" Padding="10,6" Margin="0,10,0,0"/>
+     <TextBlock Text="해결 순서" FontWeight="Bold" Margin="0,18,0,4"/><TextBlock Text="{Binding SelectedProblemResolution}" TextWrapping="Wrap" Foreground="{DynamicResource AmberBrush}"/>
+    </StackPanel></ScrollViewer></GroupBox>
+   </Grid>
+  </TabItem>
+  <TabItem x:Name="CameraSettingsTab" Header="카메라·검사 설정">
+   <Grid Margin="10"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+    <GroupBox Header="카메라 설정" VerticalAlignment="Top"><StackPanel>
+     <TextBlock Text="{Binding CameraSummary}" Foreground="{DynamicResource AmberBrush}" Margin="4,0,4,12"/>
+     <Grid IsEnabled="{Binding CanApplyCameraSettings}"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions><Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+      <TextBlock Text="영상 가로 / px"/><TextBox Grid.Column="1" Text="{Binding CameraWidth}"/>
+      <TextBlock Grid.Row="1" Text="영상 세로 / px"/><TextBox Grid.Row="1" Grid.Column="1" Text="{Binding CameraHeight}"/>
+      <TextBlock Grid.Row="2" Text="프레임 속도 / FPS"/><TextBox Grid.Row="2" Grid.Column="1" Text="{Binding CameraFps}"/>
+      <TextBlock Grid.Row="3" Text="노출 / ms"/><TextBox Grid.Row="3" Grid.Column="1" Text="{Binding CameraExposure}"/>
+     </Grid>
+     <Button Content="카메라 설정 적용" Command="{Binding ApplyCameraCommand}" IsEnabled="{Binding CanApplyCameraSettings}" Padding="12,7" Margin="3,14,3,0"/>
+    </StackPanel></GroupBox>
+    <GroupBox Grid.Column="1" Header="적용된 검사 기준" VerticalAlignment="Top"><StackPanel>
+     <TextBlock Text="{Binding RecipeSummary}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"/>
+     <TextBlock Text="{Binding AppliedRuleSummary}" TextWrapping="Wrap" Margin="0,16,0,0"/>
+     <TextBlock Text="검사 기준은 중앙 관리 기준을 사용합니다." Foreground="{DynamicResource MutedBrush}" Margin="0,20,0,0"/>
+    </StackPanel></GroupBox>
+   </Grid>
+  </TabItem>
+  <TabItem x:Name="ResultsTab" Header="검사 결과">
+   <Grid Margin="10"><Grid.RowDefinitions><RowDefinition Height="180"/><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+    <DataGrid ItemsSource="{Binding InspectionResults}" SelectedItem="{Binding SelectedResult, Mode=TwoWay}" SelectionMode="Single" RowStyle="{StaticResource InspectionResultRow}">
+     <DataGrid.Columns><DataGridTextColumn Header="시각" Binding="{Binding Time}" Width="85" MinWidth="85"/><DataGridTextColumn Header="제품 번호" Binding="{Binding ProductId}" Width="*" MinWidth="200"/><DataGridTextColumn Header="검사 기준" Binding="{Binding RecipeLabel}" Width="160" MinWidth="160"/><DataGridTextColumn Header="비전 결과" Binding="{Binding ResultLabel}" Width="180" MinWidth="180"/><DataGridTextColumn Header="서버 최종 판정" Binding="{Binding ServerFinalJudgement, TargetNullValue=미수신}" Width="150" MinWidth="150"/></DataGrid.Columns>
+    </DataGrid>
+    <Border Grid.Row="1" Padding="12" Margin="4,10" BorderThickness="2"><Border.Style><Style TargetType="Border"><Setter Property="BorderBrush" Value="{DynamicResource EdgeBrush}"/><Style.Triggers><DataTrigger Binding="{Binding SelectedResultIsProblem}" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource BadBrush}"/></DataTrigger></Style.Triggers></Style></Border.Style>
+     <StackPanel><TextBlock Text="{Binding SelectedResultSummary}" TextWrapping="Wrap"/><TextBlock Text="{Binding SelectedResultCause}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,7,0,0"/></StackPanel>
+    </Border>
+    <Grid Grid.Row="2"><Grid.ColumnDefinitions><ColumnDefinition Width="1.35*"/><ColumnDefinition/></Grid.ColumnDefinitions>
+     <DataGrid ItemsSource="{Binding AdministratorMeasurements}"><DataGrid.Columns><DataGridTextColumn Header="항목" Binding="{Binding Item}" Width="160" MinWidth="160"/><DataGridTextColumn Header="측정값" Binding="{Binding Prediction}" Width="120" MinWidth="120"/><DataGridTextColumn Header="단위" Binding="{Binding Unit}" Width="80" MinWidth="80"/><DataGridTextColumn Header="미측정 사유" Binding="{Binding FailureReason}" Width="*" MinWidth="130"/></DataGrid.Columns></DataGrid>
+     <GroupBox Grid.Column="1" Header="중앙 서버 판정"><StackPanel><TextBlock Text="{Binding ServerResultLabel}" FontSize="22" FontWeight="Bold"/><TextBlock Text="{Binding ServerResultHint}" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" Margin="0,10,0,0"/></StackPanel></GroupBox>
+    </Grid>
+   </Grid>
+  </TabItem>
+  <TabItem x:Name="PerformanceTab" Header="성능·운영 기록">
+   <Grid Margin="14"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="150"/><RowDefinition/><RowDefinition Height="140"/></Grid.RowDefinitions>
+    <StackPanel Margin="0,0,0,12"><TextBlock Text="{Binding FpsSummary}"/><TextBlock Text="{Binding PerformanceSummary}" FontSize="17" FontWeight="SemiBold" Margin="0,7"/><TextBlock Text="{Binding NewTrialSummary}" Foreground="{DynamicResource MutedBrush}"/></StackPanel>
+    <Grid Grid.Row="1"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions><TextBlock Text="{Binding ChartScale}" FontSize="11"/>
+     <Viewbox Grid.Row="1" Stretch="Fill"><Canvas Width="600" Height="160" Background="{DynamicResource PanelBrush}"><Line X1="12" Y1="145" X2="590" Y2="145" Stroke="{DynamicResource EdgeBrush}"/><Polyline Points="{Binding PerformancePoints}" Stroke="{DynamicResource AccentBrush}" StrokeThickness="2"/></Canvas></Viewbox>
+    </Grid>
+    <DataGrid Grid.Row="2" ItemsSource="{Binding PerformanceRows}"><DataGrid.Columns><DataGridTextColumn Header="검사 요청" Binding="{Binding CommandId}" Width="*" MinWidth="220"/><DataGridTextColumn Header="촬영 / ms" Binding="{Binding FrameMs, StringFormat=F1}" Width="120" MinWidth="120"/><DataGridTextColumn Header="분석 / ms" Binding="{Binding InspectionMs, StringFormat=F1}" Width="120" MinWidth="120"/><DataGridTextColumn Header="전체 / ms" Binding="{Binding TotalMs, StringFormat=F1}" Width="120" MinWidth="120"/><DataGridTextColumn Header="문제 코드" Binding="{Binding ErrorCode}" Width="220" MinWidth="220"/></DataGrid.Columns></DataGrid>
+    <TextBox Grid.Row="3" Text="{Binding StateHistoryDisplay, Mode=OneWay}" IsReadOnly="True" FontSize="12" VerticalScrollBarVisibility="Auto"/>
+   </Grid>
+  </TabItem>
+  <TabItem x:Name="DeveloperTab" Header="장비 점검">
+   <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel Margin="15">
+    <TextBlock Text="복구 후 촬영·검사 확인" FontSize="20" FontWeight="SemiBold"/><TextBlock Text="{Binding AdministratorTestHint}" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" Margin="0,8,0,18"/>
+    <WrapPanel><TextBlock Text="검사 방법"/><ComboBox Width="160" ItemsSource="{Binding OperatingModeChoices}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding OperatingMode, Mode=TwoWay}" IsEnabled="{Binding CanConfigure}"/>
+     <TextBlock Text="제품 번호" Margin="16,0,5,0"/><TextBox Width="260" Text="{Binding ProductIdForTest, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanConfigure}"/>
+    </WrapPanel>
+    <WrapPanel Margin="0,14,0,0"><Button Content="① 연결 상태 확인" Command="{Binding DeviceStatusCommand}" IsEnabled="{Binding CanCheckDevice}" Padding="16,10"/>
+     <Button Content="② 사진 한 장 촬영" Command="{Binding CaptureOnceCommand}" IsEnabled="{Binding CanRequestSingle}" Padding="16,10" Margin="8,0"/>
+     <Button Content="③ 단일 검사" Command="{Binding InspectOnceCommand}" IsEnabled="{Binding CanRequestSingle}" Style="{DynamicResource InspectionStartButton}" Padding="16,10"/>
+    </WrapPanel>
+    <TextBlock Text="{Binding CameraSummary}" Margin="0,16,0,0"/><TextBlock Text="{Binding FriendlyRequestStatus}" TextWrapping="Wrap" Margin="0,8,0,16"/>
+    <ContentControl Content="{Binding SelectedFrame}" ContentTemplate="{DynamicResource FramePicture}" Height="210" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
+    <Expander Header="상세 진단" Margin="0,18,0,0" Foreground="{DynamicResource InkBrush}"><StackPanel Margin="0,8">
+     <TextBlock Text="최근 통신 응답" FontWeight="SemiBold"/>
+     <TextBox Text="{Binding CommandMessagePreview, Mode=OneWay}" Height="140" IsReadOnly="True" FontFamily="Consolas" FontSize="11" VerticalScrollBarVisibility="Auto"/>
+     <TextBlock Text="측정 데이터" FontWeight="SemiBold" Margin="0,10,0,0"/>
+     <TextBox Text="{Binding MeasurementPayloadPreview, Mode=OneWay}" Height="140" IsReadOnly="True" FontFamily="Consolas" FontSize="11" VerticalScrollBarVisibility="Auto"/>
+    </StackPanel></Expander>
+   </StackPanel></ScrollViewer>
+  </TabItem>
+ </TabControl>
+</Grid></Border></UserControl>

@@ -1,0 +1,154 @@
+﻿<UserControl x:Class="VisionCell.Wpf.PalletArm.LoadingCameraView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <FrameworkElement.Resources>
+    <ResourceDictionary>
+      <Style x:Key="ArmAction" TargetType="{x:Type Button}" BasedOn="{StaticResource {x:Type Button}}">
+        <Style.Triggers>
+          <Trigger Property="IsEnabled" Value="False">
+            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+          </Trigger>
+        </Style.Triggers>
+      </Style>
+    </ResourceDictionary>
+  </FrameworkElement.Resources>
+  <Grid x:Name="ArmLayout">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="1.75*" />
+      <ColumnDefinition Width="10" />
+      <ColumnDefinition />
+    </Grid.ColumnDefinitions>
+    <Border x:Name="ConnectionHeader" Grid.Row="0" Grid.ColumnSpan="3" Style="{DynamicResource Panel}" Padding="12,8" Margin="0,0,0,10">
+      <StackPanel>
+        <DockPanel LastChildFill="True">
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+            <Button Name="ConnectDeviceButton" Content="장비 연결" Padding="14,6" Margin="0,0,8,0" Click="ConnectDevice" />
+            <Button Name="ConnectionSettingsButton" Content="연결 설정 ▾" Padding="14,6" Click="ToggleConnectionSettings" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+            <Ellipse Name="ConnectionLight" Width="10" Height="10" Margin="0,0,8,0" Fill="{DynamicResource MutedBrush}" />
+            <TextBlock Name="ConnectionState" Text="연결 확인 중" FontWeight="SemiBold" FontSize="16" />
+            <TextBlock Text=" · CAM 3 · 적재부" Margin="6,0,0,0" FontWeight="SemiBold" FontSize="16" />
+          </StackPanel>
+        </DockPanel>
+        <TextBlock Name="ConnectionDetail" Foreground="{DynamicResource MutedBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0" />
+        <WrapPanel Name="HeaderConnectionSettings" Visibility="Collapsed" Margin="0,10,0,0">
+          <TextBlock Name="ConnectionAddress" VerticalAlignment="Center" Margin="0,0,16,6" />
+          <TextBlock Text="토큰" VerticalAlignment="Center" Margin="0,0,6,6" />
+          <PasswordBox Name="LocalToken" Visibility="Collapsed" Width="180" Height="30" Margin="0,0,10,6" Background="{DynamicResource PageBrush}" Foreground="{DynamicResource InkBrush}" BorderBrush="{DynamicResource EdgeBrush}" AutomationProperties.Name="라즈베리파이 연결 토큰" ToolTip="기존 라즈베리파이 연결 토큰" PasswordChanged="TokenChanged" KeyDown="SubmitToken" />
+          <Button Name="DisconnectDeviceButton" Content="연결 해제" Padding="10,4" Margin="0,0,10,6" Click="DisconnectDevice" />
+          <Button Name="ImportButton" Content="자세 JSON 불러오기" Padding="10,4" Margin="0,0,10,6" Click="ImportPoses" />
+          <TextBlock Name="PoseStatus" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" MaxWidth="420" FontSize="12" VerticalAlignment="Center" Margin="0,0,0,6" />
+        </WrapPanel>
+      </StackPanel>
+    </Border>
+    <Border Grid.Row="1" Style="{DynamicResource Panel}">
+      <Grid>
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto" />
+          <RowDefinition />
+        </Grid.RowDefinitions>
+        <DockPanel Margin="8,6">
+          <Button DockPanel.Dock="Right" x:Name="PalletCornersButton" Content="팔레트 모서리 맞추기" ToolTipService.ShowOnDisabled="True" ToolTip="CAM 3 영상이 수신되면 지정할 수 있습니다." Padding="8,3" Click="ConfigurePalletQuad" />
+          <CheckBox Name="PalletViewMode" Content="팔레트만 수평 보기" IsChecked="True" VerticalAlignment="Center" Foreground="{DynamicResource InkBrush}" Checked="ProjectionModeChanged" Unchecked="ProjectionModeChanged" />
+        </DockPanel>
+        <Grid Grid.Row="1" Background="{DynamicResource PageBrush}">
+          <Image Name="PalletViewImage" Stretch="Uniform" Margin="8" />
+          <TextBlock Name="PalletViewNotice" Text="CAM 3 영상 수신 대기" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource InkBrush}" TextWrapping="Wrap" />
+        </Grid>
+        <ContentControl Name="CameraFeed" Grid.Row="1" ContentTemplate="{DynamicResource LiveFeedView}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+        <Border Name="DetectionBadge" Grid.Row="1" Visibility="Collapsed" IsHitTestVisible="False" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="12" Padding="12,7" CornerRadius="5" Background="#E0155035">
+          <TextBlock Name="DetectionText" Foreground="#FFFFFFFF" FontWeight="SemiBold" />
+        </Border>
+      </Grid>
+    </Border>
+    <Border Grid.Row="1" Grid.Column="2" Style="{DynamicResource Panel}" Padding="14,8">
+      <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel>
+          <TextBlock Text="분류 로봇팔 · 팔레트 적재" Style="{DynamicResource Heading}" Margin="0,0,0,8" />
+          <Border Background="{DynamicResource PageBrush}" BorderBrush="{DynamicResource EdgeBrush}" BorderThickness="1" Padding="12" Margin="0,10,0,10" CornerRadius="4">
+            <StackPanel>
+              <TextBlock Text="현재 공정" Foreground="{DynamicResource MutedBrush}" />
+              <TextBlock FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,5,0,0" Text="{Binding Text, ElementName=ActionStatus}" />
+            </StackPanel>
+          </Border>
+          <TextBlock Text="팔레트 현황" Style="{DynamicResource Heading}" />
+          <TextBlock Name="PalletSummary" Text="카메라 확인 대기" Margin="0,3,0,6" TextWrapping="Wrap" />
+          <UniformGrid Rows="3" Columns="2">
+            <Border Style="{DynamicResource Panel}" Padding="8" Margin="3">
+              <TextBlock Name="Cell6" Text="6번 · 확인 대기" TextWrapping="Wrap" FontWeight="SemiBold" />
+            </Border>
+            <Border Style="{DynamicResource Panel}" Padding="8" Margin="3">
+              <TextBlock Name="Cell5" Text="5번 · 확인 대기" TextWrapping="Wrap" FontWeight="SemiBold" />
+            </Border>
+            <Border Style="{DynamicResource Panel}" Padding="8" Margin="3">
+              <TextBlock Name="Cell4" Text="4번 · 확인 대기" TextWrapping="Wrap" FontWeight="SemiBold" />
+            </Border>
+            <Border Style="{DynamicResource Panel}" Padding="8" Margin="3">
+              <TextBlock Name="Cell3" Text="3번 · 확인 대기" TextWrapping="Wrap" FontWeight="SemiBold" />
+            </Border>
+            <Border Style="{DynamicResource Panel}" Padding="8" Margin="3">
+              <TextBlock Name="Cell2" Text="2번 · 확인 대기" TextWrapping="Wrap" FontWeight="SemiBold" />
+            </Border>
+            <Border Style="{DynamicResource Panel}" Padding="8" Margin="3">
+              <TextBlock Name="Cell1" Text="1번 · 확인 대기" TextWrapping="Wrap" FontWeight="SemiBold" />
+            </Border>
+          </UniformGrid>
+          <Image Name="PickupPreview" Visibility="Collapsed" AutomationProperties.Name="집기 위치 확대" Height="110" Stretch="Uniform" />
+          <TextBlock Name="PickupVisionStatus" Text="집기 실패 판정: D22 적외선 센서" TextWrapping="Wrap" Margin="0,4" />
+          <TextBlock Name="SessionCount" Text="이번 실행 적재 확인 · 0개" Margin="0,7,0,9" />
+          <TextBlock Name="SensorStatus" Text="센서 확인 대기" TextWrapping="Wrap" />
+          <TextBlock Name="CameraStatus" Text="CAM 3 수신 대기" TextWrapping="Wrap" Margin="0,3" />
+          <UniformGrid Columns="2" Margin="0,8,0,0">
+            <Button Name="BeltRunButton" Content="벨트 구동" Margin="0,0,4,0" Click="RunBelt" />
+            <Button Name="BeltStopButton" Content="벨트 정지" Margin="4,0,0,0" Click="StopBelt" ToolTip="자동 운전과 후속 로봇 명령을 취소한 뒤 벨트 정지 명령을 보냅니다." />
+          </UniformGrid>
+          <TextBlock Name="BeltStatus" Text="벨트 상태 미확인" TextWrapping="Wrap" Margin="0,4" />
+          <Expander Header="설정 및 수동 점검" Margin="0,10,0,3" Foreground="{DynamicResource InkBrush}" TextElement.Foreground="{DynamicResource InkBrush}">
+            <StackPanel>
+              <Button Name="ActivateButton" Content="모터 활성화" Style="{StaticResource ArmAction}" IsEnabled="False" Click="Activate" />
+              <Button Name="PickupButton" Content="집기 실행" Style="{StaticResource ArmAction}" IsEnabled="False" Padding="8,5" Margin="0,1,0,5" ToolTipService.ShowOnDisabled="True" Click="Pickup" />
+              <UniformGrid Rows="2" Columns="3" Margin="-3,0,-3,0">
+                <Button Name="Slot1" Content="1번 적재" Tag="1" Style="{StaticResource ArmAction}" IsEnabled="False" Margin="3,2" Padding="5,4" ToolTipService.ShowOnDisabled="True" Click="Place" />
+                <Button Name="Slot2" Content="2번 적재" Tag="2" Style="{StaticResource ArmAction}" IsEnabled="False" Margin="3,2" Padding="5,4" ToolTipService.ShowOnDisabled="True" Click="Place" />
+                <Button Name="Slot3" Content="3번 적재" Tag="3" Style="{StaticResource ArmAction}" IsEnabled="False" Margin="3,2" Padding="5,4" ToolTipService.ShowOnDisabled="True" Click="Place" />
+                <Button Name="Slot4" Content="4번 적재" Tag="4" Style="{StaticResource ArmAction}" IsEnabled="False" Margin="3,2" Padding="5,4" ToolTipService.ShowOnDisabled="True" Click="Place" />
+                <Button Name="Slot5" Content="5번 적재" Tag="5" Style="{StaticResource ArmAction}" IsEnabled="False" Margin="3,2" Padding="5,4" ToolTipService.ShowOnDisabled="True" Click="Place" />
+                <Button Name="Slot6" Content="6번 적재" Tag="6" Style="{StaticResource ArmAction}" IsEnabled="False" Margin="3,2" Padding="5,4" ToolTipService.ShowOnDisabled="True" Click="Place" />
+              </UniformGrid>
+              <Button Name="RegisterButton" Visibility="Collapsed" Content="1번 칸 물체를 기준으로 등록" Margin="0,8,0,0" Click="RegisterObject" />
+              <Button Name="PickupReferenceButton" Visibility="Collapsed" Content="집기 위치의 제품을 기준으로 등록" Margin="0,8,0,0" Click="RegisterPickupObject" />
+              <CheckBox Name="RetryPickup" Content="D22 감지 유지로 집기 실패 시 1회 재시도" Margin="0,8" Foreground="{DynamicResource InkBrush}" ToolTip="확인 자세에서도 D22가 감지하면 1회 다시 집습니다. 제품 위치가 고정된 공정에서 사용하세요." />
+              <Button Content="현재 영상 영역·판정 크게 보기" Margin="0,8,0,0" Click="ShowRegionMonitor" />
+              <Button Name="SuggestedRegionsButton" Visibility="Collapsed" ToolTipService.ShowOnDisabled="True" ToolTip="CAM 3 영상이 수신되면 적용할 수 있습니다." Content="현재 구도 팔레트 6칸 설정 적용" Margin="0,8,0,0" Click="ApplySuggestedRegions" />
+              <Button Name="RegionsButton" Content="CAM 3 팔레트·집기 영역 설정" Margin="0,8,0,0" Click="ConfigureRegions" />
+            </StackPanel>
+          </Expander>
+          <TextBlock Name="VerificationStatus" Text="적재 확인 대기" TextWrapping="Wrap" Margin="0,6,0,0" />
+          <Expander Header="단계별 작업 기록" IsExpanded="True" Margin="0,10,0,3" Foreground="{DynamicResource InkBrush}" TextElement.Foreground="{DynamicResource InkBrush}">
+            <StackPanel>
+              <Button Content="기록 폴더 열기" Margin="0,4" Click="OpenLogFolder" />
+              <TextBlock Name="LogStorageStatus" Text="작업을 시작하면 파일로 자동 저장합니다." TextWrapping="Wrap" FontSize="11" />
+              <ListBox Name="RecentEvents" Height="150" Margin="0,5" Background="{DynamicResource PanelBrush}" Foreground="{DynamicResource InkBrush}" BorderBrush="{DynamicResource EdgeBrush}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <TextBlock TextWrapping="Wrap" FontSize="12" Text="{Binding}" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ListBox>
+            </StackPanel>
+          </Expander>
+          <TextBlock Name="ActionStatus" Text="자동 운전 대기" Visibility="Collapsed" TextWrapping="Wrap" FontSize="12" Margin="0,7,0,0" />
+        </StackPanel>
+      </ScrollViewer>
+    </Border>
+    <UniformGrid Grid.Row="2" Grid.ColumnSpan="3" Columns="3" Margin="0,9,0,0">
+      <Button Name="StartAutoButton" ToolTipService.ShowOnDisabled="True" Content="자동 운전 시작" Padding="10,8" Margin="4" Click="StartAutomatic" />
+      <Button Name="StopAutoButton" Content="자동 운전 정지" Padding="10,8" Margin="4" ToolTip="센서 자동 실행과 후속 이동 명령을 중단합니다. 벨트 및 서보 전원은 유지됩니다." Click="StopAutomatic" />
+      <Button Name="ReplacePalletButton" ToolTipService.ShowOnDisabled="True" Content="팔레트 교체 수동 확인" Padding="10,8" Margin="4" Click="ConfirmReplacement" />
+    </UniformGrid>
+  </Grid>
+</UserControl>

@@ -1,0 +1,56 @@
+<Window x:Class="VisionCell.Wpf.HeightCameraSettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="측면 카메라 설정" Width="560" MinWidth="420" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{DynamicResource PanelBrush}" Foreground="{DynamicResource InkBrush}"
+        FontFamily="Malgun Gothic" FontSize="14" Loaded="RefreshDevices">
+  <StackPanel Margin="20">
+    <TextBlock Text="측면 카메라 설정" Style="{DynamicResource Heading}"/>
+    <TextBlock Text="{Binding Status}" Margin="0,8,0,7" TextWrapping="Wrap"
+               Foreground="{DynamicResource MutedBrush}"/>
+    <DockPanel>
+      <Button x:Name="RefreshButton" DockPanel.Dock="Right" Margin="8,0,0,0" Content="새로고침"
+              Style="{DynamicResource ConsoleButton}" Click="RefreshDevices"/>
+      <ComboBox x:Name="Devices" MinHeight="30" AutomationProperties.Name="측면 카메라 장치"
+                SelectionChanged="DeviceSelectionChanged"/>
+    </DockPanel>
+    <Border Background="#181D22" CornerRadius="4" Margin="0,12,0,0" Height="210">
+      <Image Source="{Binding Preview}" Stretch="Uniform" AutomationProperties.Name="측면 카메라 미리보기"/>
+    </Border>
+    <ScrollViewer x:Name="VideoEditor" Visibility="Collapsed" MaxHeight="156" Margin="0,10,0,0"
+                  VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+      <ItemsControl x:Name="VideoSettings">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <Grid Margin="0,2,8,2">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="84"/>
+                <ColumnDefinition Width="74"/>
+                <ColumnDefinition Width="64"/>
+              </Grid.ColumnDefinitions>
+              <TextBlock Text="{Binding Label}" VerticalAlignment="Center"/>
+              <TextBox Grid.Column="1" Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}"
+                       IsEnabled="{Binding CanEditValue}" AutomationProperties.Name="{Binding Label}"/>
+              <TextBlock Grid.Column="2" Text="{Binding Range}" Margin="8,0,0,0"
+                         VerticalAlignment="Center" Foreground="{DynamicResource MutedBrush}" FontSize="12"/>
+              <CheckBox Grid.Column="3" Content="자동" IsChecked="{Binding Automatic, Mode=TwoWay}"
+                        IsEnabled="{Binding CanToggleAuto}" VerticalAlignment="Center" Margin="8,0,0,0"/>
+            </Grid>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+    <TextBlock x:Name="Message" TextWrapping="Wrap" Margin="0,8,0,0" AutomationProperties.LiveSetting="Polite"/>
+    <WrapPanel HorizontalAlignment="Right" Margin="0,12,0,0">
+      <Button x:Name="ReadVideoButton" Content="영상 값 읽기" Click="ReadVideoControls"
+              Margin="0,0,8,0" Style="{DynamicResource ConsoleButton}"/>
+      <Button x:Name="SaveVideoButton" Content="영상 설정 저장" Click="SaveVideoControls"
+              IsEnabled="False" Margin="0,0,8,0" Style="{DynamicResource ConsoleButton}"/>
+      <Button x:Name="ApplyButton" Content="측면 카메라로 지정" Click="ApplySelection" IsEnabled="False"
+              Margin="0,0,8,0" Style="{DynamicResource ConsoleButton}"/>
+      <Button Content="닫기" IsCancel="True" Style="{DynamicResource ConsoleButton}"/>
+    </WrapPanel>
+  </StackPanel>
+</Window>

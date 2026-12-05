@@ -1,0 +1,558 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:VisionCell.Wpf.Controls"
+                    xmlns:local="clr-namespace:VisionCell.Wpf"
+                    xmlns:m="clr-namespace:VisionCell.Wpf.Models">
+  <Style x:Key="ConsoleSmallLabel" TargetType="{x:Type TextBlock}">
+    <Setter Property="Foreground" Value="{DynamicResource ConsoleMutedBrush}" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style x:Key="AgvOverviewCell" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource Cell}">
+    <Style.Triggers>
+      <DataTrigger Binding="{Binding IsRejectVehicle}" Value="False">
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="TextAlignment" Value="Center" />
+      </DataTrigger>
+    </Style.Triggers>
+  </Style>
+  <Style x:Key="LaneEdge" TargetType="Path">
+    <Setter Property="Stroke" Value="{DynamicResource ConsoleLineBrush}" />
+    <Setter Property="StrokeThickness" Value="15" />
+    <Setter Property="StrokeStartLineCap" Value="Round" />
+    <Setter Property="StrokeEndLineCap" Value="Round" />
+    <Setter Property="StrokeLineJoin" Value="Round" />
+  </Style>
+  <Style x:Key="LaneSurface" TargetType="Path" BasedOn="{StaticResource LaneEdge}">
+    <Setter Property="Stroke" Value="{DynamicResource ConsolePanelBrush}" />
+    <Setter Property="StrokeThickness" Value="12" />
+  </Style>
+  <Style x:Key="LaneCenter" TargetType="Path">
+    <Setter Property="Stroke" Value="{DynamicResource ConsoleMutedBrush}" />
+    <Setter Property="StrokeThickness" Value="1" />
+    <Setter Property="StrokeDashArray" Value="4 4" />
+  </Style>
+  <Style x:Key="RouteStop" TargetType="Border">
+    <Setter Property="Width" Value="31" />
+    <Setter Property="Height" Value="31" />
+    <Setter Property="Background" Value="{DynamicResource ConsoleBandBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ConsoleLineBrush}" />
+    <Setter Property="BorderThickness" Value="2" />
+  </Style>
+  <DataTemplate x:Key="AgvMarkerShell">
+    <Canvas Width="48" Height="42">
+      <Path Fill="#253238" Data="M5,1 L15,1 L15,8 L5,8 M33,1 L43,1 L43,8 L33,8 M5,34 L15,34 L15,41 L5,41 M33,34 L43,34 L43,41 L33,41" />
+      <Rectangle Canvas.Top="5" Width="48" Height="32" RadiusX="4" RadiusY="4" Fill="#345B70" Stroke="#182F3F" StrokeThickness="1.5" />
+      <Rectangle Canvas.Left="42" Canvas.Top="11" Width="3" Height="20" Fill="#F6CA62" />
+    </Canvas>
+  </DataTemplate>
+  <DataTemplate x:Key="AgvMarker">
+    <Canvas Width="48" Height="42" AutomationProperties.Name="{Binding Name}">
+      <Path Fill="#253238" Data="M5,1 L15,1 L15,8 L5,8 M33,1 L43,1 L43,8 L33,8 M5,34 L15,34 L15,41 L5,41 M33,34 L43,34 L43,41 L33,41" />
+      <Rectangle Canvas.Top="5" Width="48" Height="32" RadiusX="4" RadiusY="4" Fill="#345B70" Stroke="#182F3F" StrokeThickness="1.5" />
+      <Rectangle Canvas.Left="5" Canvas.Top="9" Width="34" Height="24" RadiusX="2" RadiusY="2" Fill="#EEF2F1" />
+      <Rectangle Canvas.Left="42" Canvas.Top="11" Width="3" Height="20" Fill="#F6CA62" />
+      <TextBlock Canvas.Left="5" Canvas.Top="14" Width="34" TextAlignment="Center" Foreground="#243940" FontFamily="Consolas" FontSize="10" FontWeight="Bold" Text="{Binding Name}" />
+    </Canvas>
+  </DataTemplate>
+  <DataTemplate x:Key="AgvOverviewRoute">
+    <Grid Background="{DynamicResource ConsoleCanvasBrush}" ClipToBounds="True">
+      <Viewbox Stretch="Uniform" Margin="10">
+        <Canvas Width="408" Height="130">
+          <TextBlock Canvas.Left="50" Canvas.Top="23" Width="308" TextAlignment="Center" FontSize="13"
+                     Foreground="{DynamicResource ConsoleMutedBrush}" Text="{Binding OverviewProgressText}" />
+          <Line X1="50" Y1="66" X2="358" Y2="66" Stroke="{DynamicResource ConsoleLineBrush}"
+                StrokeThickness="5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+          <Border Canvas.Left="50" Canvas.Top="63.5" Width="{Binding OverviewTrackWidth}" Height="5"
+                  CornerRadius="2.5" Background="{DynamicResource ConsoleFocusBrush}" />
+          <ContentPresenter Canvas.Top="45" Canvas.Left="{Binding OverviewMarkerLeft}" Width="48" Height="42"
+                            Content="{Binding}" ContentTemplate="{StaticResource AgvMarker}">
+            <ContentPresenter.Style>
+              <Style TargetType="ContentPresenter">
+                <Setter Property="Visibility" Value="Collapsed" />
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding ShowOverviewMarker}" Value="True">
+                    <Setter Property="Visibility" Value="Visible" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </ContentPresenter.Style>
+          </ContentPresenter>
+        </Canvas>
+      </Viewbox>
+    </Grid>
+  </DataTemplate>
+  <controls:AgvRouteCoordinate x:Key="AgvRouteCoordinate" />
+  <PathGeometry x:Key="RejectDeliveryPath" Figures="M125,42 H473 C531,42 566,90 566,146 V194" />
+  <PathGeometry x:Key="RejectEmptyPalletPath" Figures="M566,194 V146 C566,130 540,117 503,117 H461 C419,117 392,124 374,143 C361,158 357,176 357,195 V212" />
+  <PathGeometry x:Key="RejectReturnPath" Figures="M357,212 V195 C357,176 361,158 374,143 C387,128 389,109 386,91 C382,62 355,42 319,42 H125" />
+
+  <Style x:Key="RejectDetailOnly" TargetType="{x:Type FrameworkElement}">
+    <Setter Property="Visibility" Value="Collapsed" />
+    <Style.Triggers>
+      <DataTrigger Binding="{Binding IsRejectVehicle}" Value="True">
+        <Setter Property="Visibility" Value="Visible" />
+      </DataTrigger>
+    </Style.Triggers>
+  </Style>
+  <DataTemplate x:Key="RejectAgvRoute">
+    <Grid Background="{DynamicResource ConsoleCanvasBrush}" ClipToBounds="True">
+      <Viewbox Stretch="Uniform" Margin="10">
+        <Canvas Width="632" Height="258">
+          <Path Style="{StaticResource LaneEdge}" Data="{StaticResource RejectDeliveryPath}" />
+          <Path Style="{StaticResource LaneEdge}" Data="{StaticResource RejectEmptyPalletPath}" />
+          <Path Style="{StaticResource LaneEdge}" Data="{StaticResource RejectReturnPath}" />
+          <Path Style="{StaticResource LaneSurface}" Data="{StaticResource RejectDeliveryPath}" />
+          <Path Style="{StaticResource LaneSurface}" Data="{StaticResource RejectEmptyPalletPath}" />
+          <Path Style="{StaticResource LaneSurface}" Data="{StaticResource RejectReturnPath}" />
+          <Path Style="{StaticResource LaneCenter}" Data="{StaticResource RejectDeliveryPath}" />
+          <Path Style="{StaticResource LaneCenter}" Data="{StaticResource RejectEmptyPalletPath}" />
+          <Path Style="{StaticResource LaneCenter}" Data="{StaticResource RejectReturnPath}" />
+          <Path x:Name="ActiveLeg" Stroke="{DynamicResource ConsoleFocusBrush}" StrokeDashArray="3 2.5">
+            <Path.Style>
+              <Style TargetType="Path">
+                <Setter Property="Data" Value="{StaticResource RejectDeliveryPath}" />
+                <Setter Property="StrokeThickness" Value="3" />
+                <Setter Property="Visibility" Value="Collapsed" />
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding RouteLeg}" Value="empty-pallet">
+                    <Setter Property="Data" Value="{StaticResource RejectEmptyPalletPath}" />
+                  </DataTrigger>
+                  <DataTrigger Binding="{Binding RouteLeg}" Value="return">
+                    <Setter Property="Data" Value="{StaticResource RejectReturnPath}" />
+                  </DataTrigger>
+                  <DataTrigger Binding="{Binding HighlightRoute}" Value="True">
+                    <Setter Property="Visibility" Value="Visible" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </Path.Style>
+          </Path>
+
+          <Border Canvas.Left="28" Canvas.Top="25" Width="50" Height="34" Style="{StaticResource RouteStop}">
+            <TextBlock Text="설비" FontWeight="SemiBold" VerticalAlignment="Center" HorizontalAlignment="Center" />
+          </Border>
+          <Ellipse Canvas.Left="120" Canvas.Top="37" Width="10" Height="10"
+                   Stroke="{DynamicResource ConsoleLineBrush}" StrokeThickness="2" Fill="{DynamicResource ConsoleBandBrush}" />
+          <TextBlock Canvas.Left="80" Canvas.Top="69" Width="90" TextAlignment="Center" FontWeight="SemiBold" Text="{Binding Pickup}" />
+          <Border Canvas.Left="341.5" Canvas.Top="197" Style="{StaticResource RouteStop}" />
+          <Border Canvas.Left="550.5" Canvas.Top="179" Style="{StaticResource RouteStop}" />
+          <TextBlock Canvas.Left="276" Canvas.Top="232" Width="162" TextAlignment="Center" FontWeight="SemiBold" Text="빈 팔레트 적재대" />
+          <TextBlock Canvas.Left="513" Canvas.Top="214" Width="106" TextAlignment="Center" FontWeight="SemiBold" Text="{Binding Drop}" />
+          <TextBlock Canvas.Left="28" Canvas.Top="226" Text="{Binding RouteCaption}" Style="{StaticResource ConsoleSmallLabel}" />
+          <ContentPresenter Width="48" Height="42" Content="{Binding}" ContentTemplate="{StaticResource AgvMarker}">
+            <ContentPresenter.Style>
+              <Style TargetType="ContentPresenter">
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding ShowRouteMarker}" Value="False">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </ContentPresenter.Style>
+            <Canvas.Left>
+              <MultiBinding Converter="{StaticResource AgvRouteCoordinate}" ConverterParameter="X">
+                <Binding ElementName="ActiveLeg" Path="Data" />
+                <Binding Path="RouteFraction" />
+              </MultiBinding>
+            </Canvas.Left>
+            <Canvas.Top>
+              <MultiBinding Converter="{StaticResource AgvRouteCoordinate}" ConverterParameter="Y">
+                <Binding ElementName="ActiveLeg" Path="Data" />
+                <Binding Path="RouteFraction" />
+              </MultiBinding>
+            </Canvas.Top>
+          </ContentPresenter>
+        </Canvas>
+      </Viewbox>
+    </Grid>
+  </DataTemplate>
+  <DataTemplate x:Key="AgvOverviewBody">
+    <Grid TextElement.Foreground="{DynamicResource ConsoleInkBrush}">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="2.1*" />
+        <RowDefinition Height="8" />
+        <RowDefinition />
+      </Grid.RowDefinitions>
+      <ItemsControl Margin="-4,0" ItemsSource="{Binding Fleet}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <UniformGrid Columns="2" Rows="1" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <Button Style="{DynamicResource ConsoleButton}" Padding="0" Margin="4,0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Command="{Binding DataContext.OpenAgvCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" AutomationProperties.Name="{Binding Name, StringFormat='{}{0} 상세 보기'}">
+              <Grid>
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="42" />
+                  <RowDefinition />
+                  <RowDefinition Height="48" />
+                  <RowDefinition Height="29" />
+                </Grid.RowDefinitions>
+                <Border Background="{DynamicResource ConsoleBandBrush}" Padding="12,0">
+                  <DockPanel>
+                    <TextBlock DockPanel.Dock="Right" Foreground="{DynamicResource ConsoleFocusBrush}" FontWeight="Bold" Text="{Binding State}" />
+                    <StackPanel Orientation="Horizontal">
+                      <TextBlock FontFamily="Consolas" FontSize="19" FontWeight="Bold" Text="{Binding Name}" />
+                      <Rectangle Width="1" Height="16" Fill="{DynamicResource ConsoleLineBrush}" Margin="10,0" />
+                      <TextBlock FontWeight="SemiBold" Text="{Binding Duty}" />
+                    </StackPanel>
+                  </DockPanel>
+                </Border>
+                <ContentPresenter Grid.Row="1" Content="{Binding}" ContentTemplate="{StaticResource AgvOverviewRoute}" />
+                <UniformGrid Grid.Row="2" Rows="1" Columns="2" Margin="12,2">
+                  <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="운반 대상" Style="{DynamicResource ConsoleSmallLabel}" />
+                    <TextBlock FontWeight="SemiBold" Text="{Binding Job}" />
+                  </StackPanel>
+                  <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="지게 각도" Style="{DynamicResource ConsoleSmallLabel}" />
+                    <TextBlock FontWeight="SemiBold" Text="{Binding LiftText}" />
+                  </StackPanel>
+                </UniformGrid>
+                <Border Grid.Row="3" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource ConsoleLineBrush}" Padding="10,0">
+                  <DockPanel>
+                    <TextBlock DockPanel.Dock="Right" Text="상세 보기 ↗" Style="{DynamicResource ConsoleSmallLabel}" />
+                    <TextBlock Style="{DynamicResource ConsoleSmallLabel}" Text="{Binding LastUpdate, StringFormat=최근 수신   {0}}" />
+                  </DockPanel>
+                </Border>
+              </Grid>
+            </Button>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <Border Grid.Row="2" Style="{DynamicResource ConsolePanel}" Padding="12,8">
+        <Grid>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="30" />
+            <RowDefinition Height="28" />
+            <RowDefinition />
+          </Grid.RowDefinitions>
+          <TextBlock Text="AGV 실시간 운행 정보" Style="{DynamicResource Heading}" />
+          <UniformGrid Grid.Row="1" Columns="7" Rows="1" Background="{DynamicResource ConsoleBandBrush}">
+            <TextBlock Text="장비" Style="{DynamicResource Cell}" FontSize="12" FontWeight="SemiBold" />
+            <TextBlock Text="운행 상태" Style="{DynamicResource Cell}" FontSize="12" FontWeight="SemiBold" />
+            <TextBlock Text="현재 위치" Style="{DynamicResource Cell}" FontSize="12" FontWeight="SemiBold" />
+            <TextBlock Text="목적지" Style="{DynamicResource Cell}" FontSize="12" FontWeight="SemiBold" />
+            <TextBlock Text="운반 대상" Style="{DynamicResource Cell}" FontSize="12" FontWeight="SemiBold" />
+            <TextBlock Text="이송 완료" Style="{DynamicResource Cell}" FontSize="12" FontWeight="SemiBold" />
+            <TextBlock Text="수신 시각" Style="{DynamicResource Cell}" FontSize="12" FontWeight="SemiBold" />
+          </UniformGrid>
+          <ItemsControl Grid.Row="2" ItemsSource="{Binding Fleet}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <UniformGrid Rows="2" Columns="1" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Border BorderBrush="{DynamicResource ConsoleLineBrush}" BorderThickness="0,0,0,1">
+                  <UniformGrid Rows="1" Columns="7">
+                    <TextBlock Style="{DynamicResource Cell}" Text="{Binding Name}" />
+                    <TextBlock Style="{StaticResource AgvOverviewCell}" Text="{Binding State}" />
+                    <TextBlock Style="{StaticResource AgvOverviewCell}" Text="{Binding Position}" />
+                    <TextBlock Style="{StaticResource AgvOverviewCell}" Text="{Binding Target}" />
+                    <TextBlock Style="{StaticResource AgvOverviewCell}" Text="{Binding Job}" />
+                    <TextBlock Style="{DynamicResource Cell}" Text="{Binding DeliveredText}" />
+                    <TextBlock Style="{DynamicResource Cell}" Text="{Binding LastUpdate}" />
+                  </UniformGrid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </Grid>
+      </Border>
+    </Grid>
+  </DataTemplate>
+  <DataTemplate x:Key="AgvDetailScreen">
+    <Border Background="{DynamicResource ConsoleCanvasBrush}" TextElement.Foreground="{DynamicResource ConsoleInkBrush}">
+      <Grid Margin="15,10">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="39" />
+          <RowDefinition />
+          <RowDefinition Height="9" />
+          <RowDefinition Height="Auto" MinHeight="194" />
+        </Grid.RowDefinitions>
+        <DockPanel Margin="0,0,0,6">
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" DataContext="{Binding SelectedAgv}">
+            <StackPanel.Style>
+              <Style TargetType="StackPanel">
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding IsRejectVehicle}" Value="True">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </StackPanel.Style>
+            <Button Content="AGV 1 연결" MinWidth="98" Height="30" Margin="0,0,8,0"
+                    Style="{DynamicResource ConsoleButton}"
+                    Command="{x:Static local:MainWindow.LoginConnectionCommand}" CommandParameter="agv" />
+            <Button Content="{Binding Agv1StartLabel}" MinWidth="108" Height="30" Style="{DynamicResource RejectAgvStartButton}"
+                    IsEnabled="{Binding DataContext.CanStartAgv1, RelativeSource={RelativeSource AncestorType=Window}}"
+                    Command="{Binding DataContext.SetAgv1DriveCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                    CommandParameter="{x:Static m:DriveState.Running}" />
+            <Button Content="■  AGV 1 일시정지" MinWidth="108" Height="30" Margin="8,0,0,0" Style="{DynamicResource RejectAgvStopButton}"
+                    IsEnabled="{Binding DataContext.CanStopAgv1, RelativeSource={RelativeSource AncestorType=Window}}"
+                    Command="{Binding DataContext.SetAgv1DriveCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                    CommandParameter="{x:Static m:DriveState.Stopped}" />
+          </StackPanel>
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Style="{StaticResource RejectDetailOnly}"
+                      VerticalAlignment="Center" DataContext="{Binding SelectedAgv}">
+            <Button Content="AGV 2 연결" MinWidth="98" Height="30" Margin="0,0,8,0"
+                    Style="{DynamicResource ConsoleButton}" Command="{x:Static local:MainWindow.LoginConnectionCommand}" CommandParameter="agv" />
+            <Grid IsEnabled="{Binding IsOnline}">
+              <Button Content="▶  AGV 2 시작" MinWidth="108" Height="30"
+                      Command="{Binding DataContext.SetRejectAgvDriveCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                      CommandParameter="{x:Static m:DriveState.Running}" Style="{DynamicResource RejectAgvStartButton}" />
+            </Grid>
+            <Button Content="■  AGV 2 정지" MinWidth="108" Height="30" Margin="8,0,0,0"
+                    Command="{Binding DataContext.SetRejectAgvDriveCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                    CommandParameter="{x:Static m:DriveState.Stopped}" Style="{DynamicResource RejectAgvStopButton}" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal">
+            <Button Style="{DynamicResource ConsoleButton}" Width="36" Content="←" AutomationProperties.Name="뒤로 가기" Margin="0,0,12,0" Command="{Binding BackCommand}" />
+            <TextBlock Style="{DynamicResource Heading}" Text="{Binding SelectedAgv.Name, StringFormat='{}{0} 상세 모니터링'}" />
+            <TextBlock Style="{DynamicResource ConsoleSmallLabel}" Margin="12,0,0,0" Text="{Binding SelectedAgv.Duty}" />
+          </StackPanel>
+        </DockPanel>
+         <ContentControl Grid.Row="1" Content="{Binding SelectedAgv}" HorizontalContentAlignment="Stretch"
+                         VerticalContentAlignment="Stretch">
+           <ContentControl.Style>
+             <Style TargetType="ContentControl">
+               <Setter Property="ContentTemplate">
+                 <Setter.Value>
+                   <DataTemplate><controls:Agv1NavigationPreview /></DataTemplate>
+                 </Setter.Value>
+               </Setter>
+               <Style.Triggers>
+                 <DataTrigger Binding="{Binding SelectedAgv.IsRejectVehicle}" Value="True">
+                   <Setter Property="ContentTemplate" Value="{x:Null}" />
+                   <Setter Property="Visibility" Value="Collapsed" />
+                 </DataTrigger>
+               </Style.Triggers>
+             </Style>
+           </ContentControl.Style>
+         </ContentControl>
+         <Grid Row="1" DataContext="{Binding SelectedAgv}" Style="{StaticResource RejectDetailOnly}">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="1.6*" />
+            <ColumnDefinition Width="10" />
+            <ColumnDefinition />
+          </Grid.ColumnDefinitions>
+          <Border Style="{DynamicResource ConsolePanel}">
+            <Grid>
+              <Grid.RowDefinitions>
+                <RowDefinition Height="36" />
+                <RowDefinition />
+              </Grid.RowDefinitions>
+              <Border Background="{DynamicResource ConsoleBandBrush}" Padding="12,0">
+                <DockPanel>
+                  <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Style="{StaticResource RejectDetailOnly}" Margin="0,0,12,0">
+                      <Ellipse Width="8" Height="8" Margin="0,0,6,0" Fill="{DynamicResource ConsoleMutedBrush}" />
+                      <TextBlock Text="{Binding ConnectionText}" Foreground="{DynamicResource ConsoleMutedBrush}" />
+                    </StackPanel>
+                    <TextBlock FontWeight="Bold" Foreground="{DynamicResource ConsoleFocusBrush}" Text="{Binding State}" />
+                  </StackPanel>
+                  <TextBlock Text="운행 위치" FontWeight="SemiBold" />
+                </DockPanel>
+              </Border>
+              <ContentPresenter Grid.Row="1" Content="{Binding}" ContentTemplate="{StaticResource RejectAgvRoute}" />
+            </Grid>
+          </Border>
+          <Border Grid.Column="2" Style="{DynamicResource ConsolePanel}" Padding="15">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel>
+              <TextBlock Text="차량 정보" Style="{DynamicResource Heading}" Margin="0,0,0,6" />
+              <Border BorderBrush="{DynamicResource ConsoleLineBrush}" BorderThickness="0,0,0,1" Padding="0,6">
+                <DockPanel>
+                  <TextBlock DockPanel.Dock="Right" FontWeight="SemiBold" Text="{Binding Position}" />
+                  <TextBlock Text="현재 위치" Style="{StaticResource ConsoleSmallLabel}" />
+                </DockPanel>
+              </Border>
+              <Border BorderBrush="{DynamicResource ConsoleLineBrush}" BorderThickness="0,0,0,1" Padding="0,6">
+                <DockPanel>
+                  <TextBlock DockPanel.Dock="Right" FontWeight="SemiBold" Text="{Binding Target}" />
+                  <TextBlock Text="목적지" Style="{StaticResource ConsoleSmallLabel}" />
+                </DockPanel>
+              </Border>
+              <Border Style="{StaticResource RejectDetailOnly}" BorderBrush="{DynamicResource ConsoleLineBrush}" BorderThickness="0,0,0,1" Padding="0,6">
+                <DockPanel>
+                  <TextBlock DockPanel.Dock="Right" FontWeight="SemiBold" Text="{Binding State}" />
+                  <TextBlock Text="현재 작업 단계" Style="{DynamicResource ConsoleSmallLabel}" />
+                </DockPanel>
+              </Border>
+              <Border Style="{StaticResource RejectDetailOnly}" BorderBrush="{DynamicResource ConsoleLineBrush}" BorderThickness="0,0,0,1" Padding="0,6">
+                <DockPanel>
+                  <TextBlock DockPanel.Dock="Right" FontWeight="SemiBold" Text="{Binding LiftText}" />
+                  <TextBlock Text="지게" Style="{StaticResource ConsoleSmallLabel}" />
+                </DockPanel>
+              </Border>
+              <Border BorderBrush="{DynamicResource ConsoleLineBrush}" BorderThickness="0,0,0,1" Padding="0,6">
+                <DockPanel>
+                  <TextBlock DockPanel.Dock="Right" FontWeight="SemiBold" Text="{Binding DeliveredText}" />
+                  <TextBlock Text="이송 완료" Style="{DynamicResource ConsoleSmallLabel}" />
+                </DockPanel>
+              </Border>
+              <Border BorderBrush="{DynamicResource ConsoleLineBrush}" BorderThickness="0,0,0,1" Padding="0,6">
+                <DockPanel>
+                  <TextBlock DockPanel.Dock="Right" FontWeight="SemiBold" Text="{Binding LastUpdate}" />
+                  <TextBlock Text="최근 수신" Style="{StaticResource ConsoleSmallLabel}" />
+                </DockPanel>
+              </Border>
+              <StackPanel Margin="0,8,0,0">
+                <TextBlock Style="{StaticResource ConsoleSmallLabel}" TextWrapping="Wrap"
+                           Text="{Binding DataContext.Agv2Notice, RelativeSource={RelativeSource AncestorType=Window}}" />
+                <TextBlock Style="{StaticResource ConsoleSmallLabel}" TextWrapping="Wrap"
+                           Text="{Binding DataContext.Agv2RecordNotice, RelativeSource={RelativeSource AncestorType=Window}}" />
+              </StackPanel>
+              <Border Style="{StaticResource RejectDetailOnly}" BorderBrush="{DynamicResource ConsoleLineBrush}"
+                      BorderThickness="0,1,0,0" Margin="0,10,0,0" Padding="0,8,0,0">
+                <StackPanel DataContext="{Binding DataContext, RelativeSource={RelativeSource AncestorType=Window}}">
+                  <StackPanel.Resources>
+                    <Style x:Key="AgvTimingInput" TargetType="TextBox">
+                      <Setter Property="Background" Value="{DynamicResource ConsoleControlBrush}" />
+                      <Setter Property="Foreground" Value="{DynamicResource ConsoleInkBrush}" />
+                      <Setter Property="BorderBrush" Value="{DynamicResource ConsoleLineBrush}" />
+                      <Setter Property="Height" Value="26" />
+                      <Setter Property="VerticalContentAlignment" Value="Center" />
+                      <Setter Property="HorizontalContentAlignment" Value="Center" />
+                      <Setter Property="MaxLength" Value="12" />
+                    </Style>
+                  </StackPanel.Resources>
+                  <TextBlock FontSize="16" FontWeight="SemiBold" Text="AGV 2 주행 시간" />
+                  <Grid Margin="0,5,0,3">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="1.5*" />
+                      <ColumnDefinition />
+                      <ColumnDefinition />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Style="{StaticResource ConsoleSmallLabel}" Text="구간" />
+                    <TextBlock Grid.Column="1" TextAlignment="Center" Style="{StaticResource ConsoleSmallLabel}" Text="후진 (초)" />
+                    <TextBlock Grid.Column="2" TextAlignment="Center" Style="{StaticResource ConsoleSmallLabel}" Text="회전 (초)" />
+                  </Grid>
+                  <ItemsControl ItemsSource="{Binding Agv2TimingRows}" IsEnabled="{Binding CanEditAgv2Timings}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <Grid Margin="0,0,0,3">
+                          <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1.5*" />
+                            <ColumnDefinition />
+                            <ColumnDefinition />
+                          </Grid.ColumnDefinitions>
+                          <TextBlock VerticalAlignment="Center" Text="{Binding Stage}" />
+                          <TextBox Grid.Column="1" Margin="3,0" Style="{StaticResource AgvTimingInput}"
+                                   AutomationProperties.Name="{Binding Stage, StringFormat='{}{0} 후진 시간'}"
+                                   Text="{Binding Reverse, UpdateSourceTrigger=PropertyChanged}" />
+                          <TextBox Grid.Column="2" Margin="3,0" Style="{StaticResource AgvTimingInput}"
+                                   AutomationProperties.Name="{Binding Stage, StringFormat='{}{0} 회전 시간'}"
+                                   Text="{Binding Turn, UpdateSourceTrigger=PropertyChanged}" />
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <TextBlock FontSize="16" FontWeight="SemiBold" Margin="0,9,0,4" Text="지게 각도 (°)" />
+                  <ItemsControl ItemsSource="{Binding Agv2ForkAngleRows}" IsEnabled="{Binding CanEditAgv2ForkAngles}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <Grid Margin="0,0,0,3">
+                          <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="2.5*" />
+                            <ColumnDefinition />
+                          </Grid.ColumnDefinitions>
+                          <TextBlock VerticalAlignment="Center" Text="{Binding Stage}" />
+                          <TextBox Grid.Column="1" Margin="3,0" Style="{StaticResource AgvTimingInput}" MaxLength="3"
+                                   AutomationProperties.Name="{Binding Stage, StringFormat='{}{0} 지게 각도'}"
+                                   Text="{Binding Angle, UpdateSourceTrigger=PropertyChanged}" />
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <Button Style="{DynamicResource ConsoleButton}" Margin="0,5,0,5" Height="30" Content="주행 설정 저장"
+                          IsEnabled="{Binding CanEditAgv2Timings}" Command="{Binding SaveAgv2TimingsCommand}" />
+                  <TextBlock Style="{StaticResource ConsoleSmallLabel}" TextWrapping="Wrap" Text="{Binding Agv2TimingsNotice}" />
+                </StackPanel>
+              </Border>
+            </StackPanel>
+            </ScrollViewer>
+          </Border>
+        </Grid>
+        <Border Grid.Row="3" Style="{DynamicResource ConsolePanel}" Padding="12,7">
+          <Grid>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="31" />
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="25" />
+              <RowDefinition />
+            </Grid.RowDefinitions>
+            <TextBlock Style="{DynamicResource Heading}" Text="{Binding SelectedAgv.Name, StringFormat='{}{0} 운행 이력'}" />
+            <ItemsControl Grid.Row="1" Margin="0,0,0,6" ItemsSource="{Binding SelectedAgv.Stages}">
+              <ItemsControl.Style>
+                <Style TargetType="ItemsControl">
+                  <Setter Property="Visibility" Value="Collapsed" />
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding SelectedAgv.HasStages}" Value="True">
+                      <Setter Property="Visibility" Value="Visible" />
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </ItemsControl.Style>
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><UniformGrid Rows="1" Columns="4" /></ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Border Margin="0,0,4,0" Padding="8,4" CornerRadius="3" BorderThickness="1">
+                    <Border.Style>
+                      <Style TargetType="Border">
+                        <Setter Property="Background" Value="{DynamicResource ConsoleBandBrush}" />
+                        <Setter Property="BorderBrush" Value="{DynamicResource ConsoleLineBrush}" />
+                        <Style.Triggers>
+                          <DataTrigger Binding="{Binding Done}" Value="True">
+                            <Setter Property="Background" Value="#DDEFE0" />
+                            <Setter Property="BorderBrush" Value="#2E7D32" />
+                          </DataTrigger>
+                          <DataTrigger Binding="{Binding Current}" Value="True">
+                            <Setter Property="Background" Value="#DCE8FA" />
+                            <Setter Property="BorderBrush" Value="#1F5FBF" />
+                          </DataTrigger>
+                        </Style.Triggers>
+                      </Style>
+                    </Border.Style>
+                    <StackPanel>
+                      <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="#1F2937">
+                        <Run Text="{Binding Number, Mode=OneWay}" /><Run Text=" " /><Run Text="{Binding Name, Mode=OneWay}" />
+                      </TextBlock>
+                      <TextBlock FontSize="12" Text="{Binding Time}" Foreground="#374151" />
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <UniformGrid Grid.Row="2" Rows="1" Columns="4" Background="{DynamicResource ConsoleBandBrush}">
+              <TextBlock Text="시각" Style="{DynamicResource Cell}" FontSize="12" FontWeight="SemiBold" />
+              <TextBlock Text="운행 상태" Style="{DynamicResource Cell}" FontSize="12" FontWeight="SemiBold" />
+              <TextBlock Text="위치" Style="{DynamicResource Cell}" FontSize="12" FontWeight="SemiBold" />
+              <TextBlock Text="작업 대상" Style="{DynamicResource Cell}" FontSize="12" FontWeight="SemiBold" />
+            </UniformGrid>
+            <ItemsControl Grid.Row="3" ItemsSource="{Binding SelectedAgv.History}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Border BorderBrush="{DynamicResource ConsoleLineBrush}" BorderThickness="0,0,0,1" Height="29">
+                    <UniformGrid Rows="1" Columns="4">
+                      <TextBlock Style="{DynamicResource Cell}" Text="{Binding Time}" />
+                      <TextBlock Style="{DynamicResource Cell}" Text="{Binding State}" />
+                      <TextBlock Style="{DynamicResource Cell}" Text="{Binding Position}" />
+                      <TextBlock Style="{DynamicResource Cell}" Text="{Binding Job}" />
+                    </UniformGrid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </Grid>
+        </Border>
+      </Grid>
+    </Border>
+  </DataTemplate>
+</ResourceDictionary>

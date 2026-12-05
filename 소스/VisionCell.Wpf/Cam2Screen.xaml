@@ -1,0 +1,291 @@
+<UserControl x:Class="VisionCell.Wpf.Cam2Screen"
+             x:Name="Cam2View"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Loaded="AttachBrowser" Unloaded="DetachBrowser">
+  <UserControl.Resources>
+    <Style x:Key="Cam2Panel" TargetType="Border">
+      <Setter Property="Background" Value="{DynamicResource ConsolePanelBrush}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource ConsoleLineBrush}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="6"/>
+    </Style>
+    <Style x:Key="Cam2PanelTitle" TargetType="TextBlock">
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="FontSize" Value="18"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style x:Key="Cam2TableText" TargetType="TextBlock">
+      <Setter Property="TextAlignment" Value="Center"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+      <Setter Property="Foreground" Value="{DynamicResource ConsoleInkBrush}"/>
+    </Style>
+    <Style x:Key="Cam2VerdictText" TargetType="TextBlock" BasedOn="{StaticResource Cam2TableText}">
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Style.Triggers>
+        <Trigger Property="Text" Value="정상">
+          <Setter Property="Foreground" Value="{DynamicResource ConsoleGoodBrush}"/>
+        </Trigger>
+        <Trigger Property="Text" Value="불량">
+          <Setter Property="Foreground" Value="{DynamicResource ConsoleBadBrush}"/>
+        </Trigger>
+      </Style.Triggers>
+    </Style>
+    <Style x:Key="Cam2ResultLine" TargetType="Border">
+      <Setter Property="Padding" Value="2,0"/>
+      <Setter Property="MinHeight" Value="32"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource ConsoleGridLineBrush}"/>
+      <Setter Property="BorderThickness" Value="0,0,0,1"/>
+    </Style>
+  </UserControl.Resources>
+
+  <Grid Margin="6" TextElement.Foreground="{DynamicResource ConsoleInkBrush}">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="39"/>
+      <RowDefinition/>
+      <RowDefinition Height="205"/>
+    </Grid.RowDefinitions>
+
+    <Border Style="{StaticResource Cam2Panel}" Background="{DynamicResource ConsoleBandBrush}" Padding="7,3" Margin="0,0,0,6">
+      <DockPanel>
+        <Button DockPanel.Dock="Left" Content="← 뒤로가기" Command="{Binding BackCommand}"
+                Style="{DynamicResource ConsoleButton}" Margin="0,0,10,0"/>
+        <Button DockPanel.Dock="Right" Content="배출 설정" Click="OpenRejectServoSettings"
+                Style="{DynamicResource ConsoleButton}" Margin="4,0,0,0"
+                ToolTip="{Binding RejectServoStatus}"/>
+        <ContentPresenter DockPanel.Dock="Right" Content="{Binding Cam2}" VerticalAlignment="Center" Margin="8,0"
+                          ContentTemplate="{DynamicResource Cam2ConnectionStatus}"/>
+        <TextBlock Text="CAM 2 · 외관 높이 검사" Style="{StaticResource Cam2PanelTitle}"/>
+      </DockPanel>
+    </Border>
+
+    <Grid Grid.Row="1">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="1.04*"/>
+        <ColumnDefinition Width="7"/>
+        <ColumnDefinition Width="*"/>
+        <ColumnDefinition Width="7"/>
+        <ColumnDefinition Width=".46*"/>
+      </Grid.ColumnDefinitions>
+      <Border Style="{StaticResource Cam2Panel}">
+        <Grid>
+          <Grid x:Name="BrowserHost"/>
+          <Grid x:Name="BrowserPlaceholder">
+            <Grid.RowDefinitions><RowDefinition Height="36"/><RowDefinition/></Grid.RowDefinitions>
+            <Border Background="{DynamicResource ConsoleBandBrush}" CornerRadius="5,5,0,0" Padding="8,0">
+              <TextBlock Text="외관 검사 판정" Foreground="{DynamicResource ConsoleFocusBrush}" Style="{StaticResource Cam2PanelTitle}"/>
+            </Border>
+            <Border Grid.Row="1" Background="#181D22" CornerRadius="4" Margin="7,5,7,7">
+              <TextBlock x:Name="BrowserNotice" Text="검사 화면 준비 중" TextWrapping="Wrap" TextAlignment="Center"
+                         Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="16"/>
+            </Border>
+          </Grid>
+        </Grid>
+      </Border>
+
+      <Border Grid.Column="2" Style="{StaticResource Cam2Panel}">
+        <Grid>
+          <Grid.RowDefinitions><RowDefinition Height="36"/><RowDefinition/></Grid.RowDefinitions>
+          <Border Background="{DynamicResource ConsoleBandBrush}" CornerRadius="5,5,0,0" Padding="8,0">
+            <DockPanel>
+              <Button x:Name="HeightPreviewExpand" DockPanel.Dock="Right" Content="확대" Height="27"
+                      IsEnabled="{Binding Cam2.Height.HasPreview, FallbackValue=False}" Click="OpenHeightPreview"
+                      Style="{DynamicResource ConsoleButton}" ToolTipService.ShowOnDisabled="True"
+                      ToolTip="측면 실시간 영상 확대"/>
+              <Button DockPanel.Dock="Right" Content="카메라 설정" Height="27" Margin="0,0,6,0"
+                      Style="{DynamicResource ConsoleButton}" Click="OpenHeightCameraSettings"/>
+              <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Path Width="19" Height="17" Margin="0,0,7,0" Stretch="Uniform"
+                      Stroke="{DynamicResource ConsoleFocusBrush}" StrokeThickness="1.6" StrokeLineJoin="Round"
+                      Data="M1,5 L10,1 L19,5 L10,10 Z M1,9 L10,14 L19,9 M1,13 L10,18 L19,13"/>
+                <TextBlock Text="{Binding Cam2.Height.Connection.Status, StringFormat='높이 검사 · {0}'}" ToolTip="{Binding Cam2.Height.Status}" Foreground="{DynamicResource ConsoleFocusBrush}" Style="{StaticResource Cam2PanelTitle}"/>
+              </StackPanel>
+            </DockPanel>
+          </Border>
+          <Border Grid.Row="1" Margin="7,5,7,7" Background="#181D22" CornerRadius="4" ClipToBounds="True">
+            <Grid>
+              <Image Source="{Binding Cam2.Height.Preview}" Stretch="Uniform" AutomationProperties.Name="측면 높이 검사 영상"/>
+              <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="10">
+                <StackPanel.Style>
+                  <Style TargetType="StackPanel">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding Cam2.Height.Preview}" Value="{x:Null}">
+                        <Setter Property="Visibility" Value="Visible"/>
+                      </DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </StackPanel.Style>
+                <TextBlock Text="높이 영상 없음" Foreground="#F1F5F9" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                <TextBlock Text="{Binding Cam2.Height.Connection.Status}" ToolTip="{Binding Cam2.Height.Status}" Foreground="#BDC9D4" Margin="0,5,0,0"
+                           TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center"/>
+              </StackPanel>
+            </Grid>
+          </Border>
+        </Grid>
+      </Border>
+
+      <Border Grid.Column="4" Style="{StaticResource Cam2Panel}">
+        <Grid>
+          <Grid.RowDefinitions><RowDefinition Height="36"/><RowDefinition/></Grid.RowDefinitions>
+          <Border Background="{DynamicResource ConsoleBandBrush}" CornerRadius="5,5,0,0" Padding="8,0">
+            <TextBlock Text="최근 판정" Style="{StaticResource Cam2PanelTitle}"/>
+          </Border>
+          <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel x:Name="LatestResult" Margin="7,5,7,7">
+              <Border BorderThickness="1" BorderBrush="{DynamicResource ConsoleGridLineBrush}" CornerRadius="4" MinHeight="46" Margin="0,0,0,5">
+                <Border.Style>
+                  <Style TargetType="Border">
+                    <Setter Property="Background" Value="{DynamicResource ConsoleBandBrush}"/>
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding Verdict}" Value="불량"><Setter Property="Background" Value="{DynamicResource ConsoleRejectRowBrush}"/></DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </Border.Style>
+                <TextBlock Text="{Binding Verdict, FallbackValue=검사 대기}" FontSize="23" Style="{StaticResource Cam2VerdictText}"/>
+              </Border>
+              <Border Style="{StaticResource Cam2ResultLine}">
+                <DockPanel>
+                  <TextBlock Text="제품 ID" DockPanel.Dock="Left" Margin="0,0,4,0"/>
+                  <TextBlock Text="{Binding DisplayProductId, FallbackValue=—}" TextAlignment="Right"
+                             TextTrimming="CharacterEllipsis" ToolTip="{Binding DisplayProductId}"/>
+                </DockPanel>
+              </Border>
+              <Border Style="{StaticResource Cam2ResultLine}">
+              </Border>
+              <Border Style="{StaticResource Cam2ResultLine}">
+                <DockPanel><TextBlock Text="{Binding Appearance, FallbackValue=—}" DockPanel.Dock="Right" Style="{StaticResource Cam2VerdictText}"/><TextBlock Text="외관 판정"/></DockPanel>
+              </Border>
+              <Border Style="{StaticResource Cam2ResultLine}">
+                <DockPanel><TextBlock Text="{Binding MeasuredHeight, FallbackValue=—}" DockPanel.Dock="Right"/><TextBlock Text="높이 측정값"/></DockPanel>
+              </Border>
+              <Border Style="{StaticResource Cam2ResultLine}">
+                <DockPanel>
+                  <TextBlock Text="{Binding HeightVerdict, FallbackValue=미측정}" DockPanel.Dock="Right"
+                             ToolTip="{Binding HeightVerdict}" TextWrapping="Wrap" MaxWidth="155"
+                             Style="{StaticResource Cam2VerdictText}"/>
+                  <TextBlock Text="높이 판정"/>
+                </DockPanel>
+              </Border>
+              <StackPanel Margin="2,9,2,5">
+                <StackPanel.Style>
+                  <Style TargetType="StackPanel">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding Verdict}" Value="불량">
+                        <Setter Property="Visibility" Value="Visible"/>
+                      </DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </StackPanel.Style>
+                <TextBlock Text="불량 사유" FontWeight="SemiBold"
+                           Foreground="{DynamicResource ConsoleBadBrush}"/>
+                <TextBlock Text="{Binding FailureReason}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+              </StackPanel>
+            </StackPanel>
+          </ScrollViewer>
+        </Grid>
+      </Border>
+    </Grid>
+
+    <Border Grid.Row="2" Style="{StaticResource Cam2Panel}" Margin="0,7,0,0">
+      <Grid>
+        <Grid.RowDefinitions><RowDefinition Height="38"/><RowDefinition/></Grid.RowDefinitions>
+        <Border Background="{DynamicResource ConsoleBandBrush}" CornerRadius="5,5,0,0" Padding="8,0">
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+              <TextBlock Text="최종 판정" Foreground="{DynamicResource ConsoleMutedBrush}" Margin="0,0,6,0"/>
+              <ComboBox Width="82" Height="27" AutomationProperties.Name="최종 판정 필터" ItemsSource="{Binding FilterOptions}"
+                        SelectedItem="{Binding Filter, Mode=TwoWay}"/>
+            </StackPanel>
+            <TextBlock Text="CAM 2 검사 이력 (외관 + 높이)" Style="{StaticResource Cam2PanelTitle}"/>
+          </DockPanel>
+        </Border>
+        <Grid Grid.Row="1" Margin="7,5,7,6">
+          <DataGrid x:Name="Results" AutoGenerateColumns="False" CanUserAddRows="False" CanUserResizeRows="False"
+                    HeadersVisibility="Column" IsReadOnly="True" RowHeight="29" ColumnHeaderHeight="25"
+                    GridLinesVisibility="All" HorizontalGridLinesBrush="{DynamicResource ConsoleGridLineBrush}"
+                    VerticalGridLinesBrush="{DynamicResource ConsoleGridLineBrush}"
+                    Background="{DynamicResource ConsolePanelBrush}" BorderBrush="{DynamicResource ConsoleGridLineBrush}"
+                    BorderThickness="1" CanUserSortColumns="False">
+            <DataGrid.ColumnHeaderStyle>
+              <Style TargetType="DataGridColumnHeader">
+                <Setter Property="Background" Value="{DynamicResource ConsoleBandBrush}"/>
+                <Setter Property="Foreground" Value="{DynamicResource ConsoleInkBrush}"/>
+                <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource ConsoleGridLineBrush}"/>
+                <Setter Property="BorderThickness" Value="0,0,1,1"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
+              </Style>
+            </DataGrid.ColumnHeaderStyle>
+            <DataGrid.RowStyle>
+              <Style TargetType="DataGridRow">
+                <Setter Property="Background" Value="{DynamicResource ConsolePanelBrush}"/>
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding Verdict}" Value="불량">
+                    <Setter Property="Background" Value="{DynamicResource ConsoleRejectRowBrush}"/>
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </DataGrid.RowStyle>
+            <DataGrid.CellStyle>
+              <Style TargetType="DataGridCell">
+                <Setter Property="BorderThickness" Value="0"/>
+                <Style.Triggers>
+                  <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource ConsoleHighlightBrush}"/>
+                  </Trigger>
+                </Style.Triggers>
+              </Style>
+            </DataGrid.CellStyle>
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="시각" Width=".9*" Binding="{Binding Time}" ElementStyle="{StaticResource Cam2TableText}"/>
+              <DataGridTextColumn Header="제품 ID" Width="1.2*" Binding="{Binding DisplayProductId}" ElementStyle="{StaticResource Cam2TableText}"/>
+              <DataGridTextColumn Header="외관 검사" Width="*" Binding="{Binding Appearance}" ElementStyle="{StaticResource Cam2VerdictText}"/>
+              <DataGridTextColumn Header="높이 측정값" Width="*" Binding="{Binding MeasuredHeight}" ElementStyle="{StaticResource Cam2TableText}"/>
+              <DataGridTextColumn Header="높이 판정" Width="*" Binding="{Binding HeightVerdict}" ElementStyle="{StaticResource Cam2VerdictText}"/>
+              <DataGridTextColumn Header="최종 판정" Width="*" Binding="{Binding Verdict}" ElementStyle="{StaticResource Cam2VerdictText}"/>
+            </DataGrid.Columns>
+          </DataGrid>
+          <TextBlock x:Name="EmptyHistory" Text="이번 실행의 검사 결과를 기다리는 중입니다." Margin="0,25,0,0"
+                     HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"
+                     Foreground="{DynamicResource ConsoleMutedBrush}"/>
+        </Grid>
+      </Grid>
+    </Border>
+    <Border x:Name="HeightPreviewOverlay" Grid.RowSpan="3" Panel.ZIndex="10" Visibility="Collapsed"
+            Style="{StaticResource Cam2Panel}" KeyboardNavigation.TabNavigation="Cycle" KeyDown="HeightPreviewKeyDown">
+      <Grid>
+        <Grid.RowDefinitions><RowDefinition Height="39"/><RowDefinition/></Grid.RowDefinitions>
+        <Border Background="{DynamicResource ConsoleBandBrush}" CornerRadius="5,5,0,0" Padding="8,0">
+          <DockPanel>
+            <Button x:Name="HeightPreviewClose" DockPanel.Dock="Right" Content="닫기" Click="CloseHeightPreview"
+                    Height="27" Style="{DynamicResource ConsoleButton}"/>
+            <TextBlock Text="높이 검사 실시간 영상" Style="{StaticResource Cam2PanelTitle}"
+                       Foreground="{DynamicResource ConsoleFocusBrush}"/>
+          </DockPanel>
+        </Border>
+        <Border Grid.Row="1" Margin="7,5,7,7" Background="#181D22" CornerRadius="4" ClipToBounds="True">
+          <Grid>
+            <Image x:Name="ExpandedHeightVideo" Source="{Binding Cam2.Height.Preview}" Stretch="Uniform"
+                   AutomationProperties.Name="확대된 측면 높이 검사 영상"/>
+            <TextBlock Text="{Binding Cam2.Height.Connection.Status}" ToolTip="{Binding Cam2.Height.Status}" Foreground="#F1F5F9" Margin="16" TextWrapping="Wrap"
+                       HorizontalAlignment="Center" VerticalAlignment="Center">
+              <TextBlock.Style>
+                <Style TargetType="TextBlock">
+                  <Setter Property="Visibility" Value="Collapsed"/>
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding Cam2.Height.HasPreview}" Value="False">
+                      <Setter Property="Visibility" Value="Visible"/>
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </TextBlock.Style>
+            </TextBlock>
+          </Grid>
+        </Border>
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>

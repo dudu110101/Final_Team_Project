@@ -1,0 +1,117 @@
+<Window x:Class="VisionCell.Wpf.ServerMonitorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="모블공업(주) · 중앙 서버" Width="1050" Height="700" MinWidth="750" MinHeight="540"
+        WindowStartupLocation="CenterOwner" Background="{DynamicResource PageBrush}"
+        Foreground="{DynamicResource InkBrush}" FontFamily="Malgun Gothic" FontSize="14">
+  <Window.Resources>
+    <Style TargetType="DataGrid">
+      <Setter Property="AutoGenerateColumns" Value="False" />
+      <Setter Property="IsReadOnly" Value="True" />
+      <Setter Property="CanUserAddRows" Value="False" />
+      <Setter Property="HeadersVisibility" Value="Column" />
+      <Setter Property="SelectionMode" Value="Single" />
+    </Style>
+  </Window.Resources>
+  <Grid Margin="22">
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+    <StackPanel Margin="0,0,0,12">
+      <TextBlock x:Name="Cam1DeliveryStatus" TextWrapping="Wrap" />
+      <DockPanel>
+        <Button x:Name="RegisterCam2Button" DockPanel.Dock="Right" Margin="8,0,0,0" Padding="8,2"
+                Content="CAM2 장비 등록" Visibility="Collapsed" Click="RegisterCam2_Click" />
+        <TextBlock x:Name="Cam2DeliveryStatus" TextWrapping="Wrap" />
+      </DockPanel>
+      <TextBlock x:Name="Cam3DeliveryStatus" TextWrapping="Wrap" />
+      <TextBlock x:Name="AgvDeliveryStatus" TextWrapping="Wrap" />
+      <Expander x:Name="PalletSettings" Header="CAM3 팔레트 설정 (선택 사항)" IsEnabled="False">
+        <WrapPanel Margin="0,5,0,0">
+          <Label Content="현재 팔레트 번호" Target="{Binding ElementName=PalletIdentity}" Foreground="{DynamicResource InkBrush}" />
+          <TextBox x:Name="PalletIdentity" Width="120" />
+          <Button Content="팔레트 번호 적용" Click="SavePallet_Click" Padding="10,4" Margin="8,0,0,0" />
+        </WrapPanel>
+      </Expander>
+    </StackPanel>
+    <StackPanel Grid.Row="1" x:Name="LoginPanel" Width="380" VerticalAlignment="Center">
+      <TextBlock Text="중앙 서버" FontSize="25" FontWeight="Bold" Margin="0,0,0,20" />
+      <Label Content="_서버 주소" Target="{Binding ElementName=Address}" Foreground="{DynamicResource InkBrush}" />
+      <TextBox x:Name="Address" IsReadOnly="True" Padding="6" Margin="0,0,0,8" />
+      <TextBlock x:Name="LoginStatus" TextWrapping="Wrap" Margin="0,10,0,10" />
+    </StackPanel>
+
+    <Grid Grid.Row="1" x:Name="MonitorPanel" Visibility="Collapsed">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="*" />
+      </Grid.RowDefinitions>
+      <DockPanel Margin="0,0,0,8">
+        <TextBlock x:Name="ConnectionStatus" VerticalAlignment="Center" TextWrapping="Wrap" />
+      </DockPanel>
+      <TextBlock x:Name="Statistics" Grid.Row="1" Margin="0,0,0,12" FontSize="16" FontWeight="SemiBold" />
+      <TabControl Grid.Row="2">
+        <TabItem Header="검사 기록">
+          <Grid>
+            <Grid.RowDefinitions><RowDefinition Height="3*" /><RowDefinition Height="Auto" /><RowDefinition Height="2*" /></Grid.RowDefinitions>
+            <DataGrid x:Name="Inspections" SelectionChanged="Inspection_SelectionChanged">
+              <DataGrid.Columns>
+                <DataGridTextColumn Header="검사 ID" Binding="{Binding InspectionId}" Width="2*" />
+                <DataGridTextColumn Header="제품 ID" Binding="{Binding ProductId}" Width="2*" />
+                <DataGridTextColumn Header="QR 슬롯" Binding="{Binding QrNumber}" Width="*" />
+                <DataGridTextColumn Header="검사 시각" Binding="{Binding LocalTime}" Width="*" />
+                <DataGridTextColumn Header="판정" Binding="{Binding FinalResult}" Width="*" />
+              </DataGrid.Columns>
+            </DataGrid>
+            <TextBlock x:Name="MeasurementStatus" Grid.Row="1" Text="검사 기록을 선택하면 측정값을 표시합니다." Foreground="#22292B" Margin="6" />
+            <DataGrid x:Name="Measurements" Grid.Row="2">
+              <DataGrid.Columns>
+                <DataGridTextColumn Header="측정 항목" Binding="{Binding ItemCode}" Width="2*" />
+                <DataGridTextColumn Header="측정값" Binding="{Binding MeasuredValue}" Width="*" />
+                <DataGridTextColumn Header="단위" Binding="{Binding Unit}" Width="*" />
+                <DataGridTextColumn Header="판정" Binding="{Binding Result}" Width="*" />
+                <DataGridTextColumn Header="실패 사유" Binding="{Binding FailureReason}" Width="2*" />
+              </DataGrid.Columns>
+            </DataGrid>
+          </Grid>
+        </TabItem>
+        <TabItem Header="QR · 공정 로그">
+          <DataGrid x:Name="Events">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="시각" Binding="{Binding LocalTime}" Width="112" />
+              <DataGridTextColumn Header="장비" Binding="{Binding DeviceId}" Width="*" />
+              <DataGridTextColumn Header="제품" Binding="{Binding ProductId}" Width="*" />
+              <DataGridTextColumn Header="QR" Binding="{Binding QrNumber}" Width="55" />
+              <DataGridTextColumn Header="공정" Binding="{Binding Stage}" Width="*" />
+              <DataGridTextColumn Header="결과" Binding="{Binding Result}" Width="*" />
+              <DataGridTextColumn Header="메시지" Binding="{Binding DisplayMessage}" Width="2*" />
+              <DataGridTextColumn Header="출처" Binding="{Binding Source}" Width="65" />
+            </DataGrid.Columns>
+          </DataGrid>
+        </TabItem>
+        <TabItem Header="장비 상태">
+          <DataGrid x:Name="Devices">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="장비 ID" Binding="{Binding DeviceId}" Width="*" />
+              <DataGridTextColumn Header="장비명" Binding="{Binding Name}" Width="2*" />
+              <DataGridTextColumn Header="연결 상태" Binding="{Binding ConnectionStatus}" Width="*" />
+              <DataGridTextColumn Header="동작 상태" Binding="{Binding OperatingStatus}" Width="*" />
+              <DataGridTextColumn Header="마지막 보고" Binding="{Binding LocalTime}" Width="*" />
+            </DataGrid.Columns>
+          </DataGrid>
+        </TabItem>
+        <TabItem x:Name="AlarmTab" Header="경보 기록">
+          <DataGrid x:Name="Errors">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="발생 시각" Binding="{Binding LocalTime}" Width="112" />
+              <DataGridTextColumn Header="장비" Binding="{Binding DeviceId}" Width="*" />
+              <DataGridTextColumn Header="코드" Binding="{Binding ErrorCode}" Width="*" />
+              <DataGridTextColumn Header="심각도" Binding="{Binding Severity}" Width="90" />
+              <DataGridTextColumn Header="내용" Binding="{Binding Description}" Width="3*" />
+              <DataGridTextColumn Header="상태" Binding="{Binding State}" Width="80" />
+            </DataGrid.Columns>
+          </DataGrid>
+        </TabItem>
+      </TabControl>
+    </Grid>
+  </Grid>
+</Window>

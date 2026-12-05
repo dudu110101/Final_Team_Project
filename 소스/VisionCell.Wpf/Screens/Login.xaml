@@ -1,0 +1,112 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:VisionCell.Wpf">
+  <Style x:Key="LoginDevice" TargetType="Button">
+    <Setter Property="Background" Value="{DynamicResource ConsolePanelBrush}"/><Setter Property="Foreground" Value="{DynamicResource ConsoleInkBrush}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource ConsoleInkBrush}"/><Setter Property="BorderThickness" Value="2"/><Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+      <Border x:Name="Ring" CornerRadius="200" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+      <ControlTemplate.Triggers>
+        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Ring" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/><Setter TargetName="Ring" Property="BorderThickness" Value="4"/></Trigger>
+        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Ring" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/><Setter TargetName="Ring" Property="BorderThickness" Value="4"/></Trigger>
+        <Trigger Property="IsPressed" Value="True"><Setter TargetName="Ring" Property="Opacity" Value="0.75"/></Trigger>
+      </ControlTemplate.Triggers>
+    </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style x:Key="LoginDeviceTitle" TargetType="TextBlock"><Setter Property="FontSize" Value="21"/><Setter Property="Margin" Value="0,8,0,0"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="TextAlignment" Value="Center"/><Setter Property="LineHeight" Value="25"/></Style>
+  <Style x:Key="LoginFeedback" TargetType="TextBlock">
+    <Setter Property="TextWrapping" Value="Wrap"/>
+    <Setter Property="TextAlignment" Value="Center"/>
+    <Setter Property="FontSize" Value="16"/>
+    <Setter Property="Margin" Value="0,6,0,10"/>
+    <Style.Triggers>
+      <Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed"/></Trigger>
+    </Style.Triggers>
+  </Style>
+  <DataTemplate x:Key="LoginScreen">
+    <Border Margin="14,24,14,20" Background="{DynamicResource ConsolePanelBrush}" BorderBrush="{DynamicResource ConsoleInkBrush}" BorderThickness="1.5" CornerRadius="7">
+      <Grid>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="1.65*"/><ColumnDefinition/></Grid.ColumnDefinitions>
+        <Grid Margin="25,15,25,14">
+          <Grid.RowDefinitions><RowDefinition Height="52"/><RowDefinition/></Grid.RowDefinitions>
+          <StackPanel><TextBlock Text="시스템 연결" FontSize="32" FontWeight="ExtraBold"/><Rectangle Fill="{DynamicResource AccentBrush}" Height="5" Width="72" HorizontalAlignment="Left" Margin="0,5,0,0"/></StackPanel>
+          <Viewbox Grid.Row="1" Stretch="Uniform">
+            <Canvas Width="740" Height="468">
+              <Path Stroke="{DynamicResource ConsoleInkBrush}" StrokeThickness="2" Data="M205,116 L232,116 276,162 M464,162 L508,116 535,116 M205,356 L232,356 276,306 M464,306 L508,356 535,356"/>
+              <Button Canvas.Left="18" Canvas.Top="17" Width="188" Height="188" Style="{StaticResource LoginDevice}" Command="{x:Static local:MainWindow.LoginConnectionCommand}" CommandParameter="supply" AutomationProperties.Name="공급부 로봇팔 토큰 등록" ToolTip="공급부 연결 설정">
+                <StackPanel>
+                  <Viewbox Width="108" Height="86"><Grid Width="108" Height="100">
+                    <Path Fill="#D97B20" Stroke="#F5B968" StrokeThickness="3" Data="M29,3 L79,3 106,50 79,97 29,97 2,50 Z"/>
+                    <Path Fill="#FFF9E6" Data="M43,12 H65 V26 H43 Z M48,31 H60 V39 L82,56 73,75 66,72 72,58 57,47 H51 L36,58 42,72 35,75 26,56 48,39 Z"/>
+                    <Path Stroke="#FFF9E6" StrokeThickness="8" Data="M54,63 V91 M40,77 H68 M44,67 L64,87 M44,87 L64,67"/>
+                    <Ellipse Width="21" Height="21" Margin="0,54,0,0" Fill="#D97B20" Stroke="#FFF9E6" StrokeThickness="5"/>
+                  </Grid></Viewbox>
+                  <TextBlock Text="공급부 로봇팔" Style="{StaticResource LoginDeviceTitle}"/>
+                </StackPanel>
+              </Button>
+              <Button Canvas.Left="534" Canvas.Top="17" Width="188" Height="188" Style="{StaticResource LoginDevice}" Command="{x:Static local:MainWindow.LoginConnectionCommand}" CommandParameter="camera" AutomationProperties.Name="카메라 영상 연결" ToolTip="카메라 연결 설정">
+                <StackPanel>
+                  <Viewbox Width="104" Height="86"><Grid Width="104" Height="100">
+                    <Ellipse Fill="#37804B" Stroke="#71A574" StrokeThickness="2"/><Path Fill="#FFF9E6" Data="M20,32 H36 L41,24 H64 L70,32 H84 V76 H20 Z"/>
+                    <Ellipse Width="38" Height="38" Margin="0,8,0,0" Fill="#37804B" Stroke="#FFF9E6" StrokeThickness="3"/><Ellipse Width="24" Height="24" Margin="0,8,0,0" Fill="#FFF9E6" Stroke="#37804B" StrokeThickness="3"/>
+                    <Rectangle Width="8" Height="5" Fill="#37804B" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="27,38,0,0"/>
+                  </Grid></Viewbox>
+                  <TextBlock Text="카메라" Style="{StaticResource LoginDeviceTitle}" Margin="0,9,0,0"/>
+                </StackPanel>
+              </Button>
+              <Button Canvas.Left="18" Canvas.Top="264" Width="188" Height="188" Style="{StaticResource LoginDevice}" Command="{x:Static local:MainWindow.LoginConnectionCommand}" CommandParameter="loading" AutomationProperties.Name="적재부 로봇팔 토큰 등록" ToolTip="적재부 연결 설정">
+                <StackPanel>
+                  <Viewbox Width="108" Height="86"><Grid Width="108" Height="100">
+                    <Path Fill="#2A6FA3" Stroke="#7FAEC6" StrokeThickness="2" Data="M54,2 Q77,16 103,18 V68 Q99,88 54,99 Q9,88 5,68 V18 Q31,16 54,2 Z"/>
+                    <Path Stroke="#FFF9E6" StrokeThickness="10" StrokeLineJoin="Round" Data="M26,79 L22,52 63,26 79,49"/><Path Stroke="#FFF9E6" StrokeThickness="4" Data="M72,47 L68,57 73,65 M83,47 L88,57 83,65 M15,88 H94"/>
+                    <Ellipse Width="17" Height="17" Fill="#2A6FA3" Stroke="#FFF9E6" StrokeThickness="4" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="14,44,0,0"/><Ellipse Width="17" Height="17" Fill="#2A6FA3" Stroke="#FFF9E6" StrokeThickness="4" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="55,18,0,0"/>
+                    <Path Fill="#FFF9E6" Data="M47,72 H65 V84 H47 Z M70,72 H88 V84 H70 Z"/>
+                  </Grid></Viewbox>
+                  <TextBlock Text="적재부 로봇팔" Style="{StaticResource LoginDeviceTitle}"/>
+                </StackPanel>
+              </Button>
+              <Button Canvas.Left="534" Canvas.Top="264" Width="188" Height="188" Style="{StaticResource LoginDevice}" Command="{x:Static local:MainWindow.LoginConnectionCommand}" CommandParameter="agv" AutomationProperties.Name="AGV 1·2 연결" ToolTip="AGV 1·2 연결 설정">
+                <StackPanel>
+                  <Viewbox Width="108" Height="86"><Grid Width="108" Height="100">
+                    <Rectangle Fill="#B64D2B" Stroke="#D68058" StrokeThickness="2" RadiusX="20" RadiusY="20"/><Path Fill="#FFF9E6" Data="M18,57 H86 L94,71 V79 H14 V65 Z M23,33 H46 V53 H23 Z M51,33 H74 V53 H51 Z"/>
+                    <Path Stroke="#FFF9E6" StrokeThickness="3" Data="M74,14 Q94,14 94,35 M74,21 Q87,21 87,35 M74,28 Q80,28 80,35"/>
+                    <Ellipse Width="17" Height="17" Margin="21,69,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" Fill="#B64D2B" Stroke="#FFF9E6" StrokeThickness="4"/><Ellipse Width="17" Height="17" Margin="68,69,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" Fill="#B64D2B" Stroke="#FFF9E6" StrokeThickness="4"/>
+                  </Grid></Viewbox>
+                  <TextBlock Text="AGV 1 · 2" Style="{StaticResource LoginDeviceTitle}" Margin="0,9,0,0"/>
+                </StackPanel>
+              </Button>
+              <Button Canvas.Left="232" Canvas.Top="112" Width="276" Height="276" Style="{StaticResource LoginDevice}" Command="{x:Static local:MainWindow.LoginConnectionCommand}" CommandParameter="server" AutomationProperties.Name="중앙 서버 연결" ToolTip="중앙 서버 연결 상태">
+                <StackPanel>
+                  <Viewbox Width="146" Height="146"><Grid Width="192" Height="192">
+                    <Ellipse Fill="#193F79" Stroke="#6B85AA" StrokeThickness="2"/><Path Fill="#FFF9E6" Data="M83,17 H109 L113,36 128,43 145,32 164,51 153,68 160,83 179,87 V113 L160,117 153,132 164,149 145,168 128,157 113,164 109,183 H83 L79,164 64,157 47,168 28,149 39,132 32,117 13,113 V87 L32,83 39,68 28,51 47,32 64,43 79,36 Z"/>
+                    <Ellipse Width="102" Height="102" Fill="#193F79" Margin="0,8,0,0"/><Path Fill="#FFF9E6" Data="M64,76 H128 V96 H64 Z M64,104 H128 V124 H64 Z"/><Path Stroke="#193F79" StrokeThickness="6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M111,86 H112 M121,86 H122 M111,114 H112 M121,114 H122"/>
+                  </Grid></Viewbox>
+                  <TextBlock Text="중앙 서버" FontSize="27" FontWeight="Bold" TextAlignment="Center" Margin="0,8,0,0"/>
+                </StackPanel>
+              </Button>
+            </Canvas>
+          </Viewbox>
+        </Grid>
+        <Border Grid.Column="1" BorderBrush="{DynamicResource ConsoleInkBrush}" BorderThickness="1.5,0,0,0" Padding="22,30">
+          <Viewbox Stretch="Uniform" StretchDirection="DownOnly" MaxWidth="364" VerticalAlignment="Center"><StackPanel Width="340">
+            <TextBlock Text="작업자 로그인" FontSize="34" FontWeight="Bold" HorizontalAlignment="Center"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,12,0,20">
+              <Ellipse Width="9" Height="9" Margin="0,0,8,0" VerticalAlignment="Center">
+                <Ellipse.Style><Style TargetType="Ellipse">
+                  <Setter Property="Fill" Value="{DynamicResource ConsoleMutedBrush}"/>
+                  <Style.Triggers><DataTrigger Binding="{Binding FingerprintConnected}" Value="True">
+                    <Setter Property="Fill" Value="{DynamicResource ConsoleGoodBrush}"/>
+                  </DataTrigger></Style.Triggers>
+                </Style></Ellipse.Style>
+              </Ellipse>
+              <TextBlock Text="{Binding FingerprintConnectionLabel}" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource ConsoleMutedBrush}"/>
+            </StackPanel>
+            <Path Width="70" Height="76" Margin="0,0,0,8" IsHitTestVisible="False" AutomationProperties.Name="외장 지문센서" HorizontalAlignment="Center" Stretch="Uniform" Stroke="{DynamicResource LoginFingerprintBrush}" StrokeThickness="3.1" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M16 45 C19 23 35 11 56 11 C75 11 90 22 97 40 M15 71 C19 64 21 57 22 48 C25 31 38 19 56 19 C77 19 92 33 94 53 M20 82 C27 72 28 62 30 50 C33 35 43 27 56 27 C72 27 85 38 87 54 C88 64 87 75 91 83 M26 88 C33 79 37 66 38 53 C39 42 46 35 56 35 C69 35 78 44 79 57 C79 70 81 81 86 90 M32 94 C39 85 43 74 44 66 M45 59 C45 49 48 43 56 43 C65 43 71 50 71 59 C71 75 74 86 80 95 M39 99 C48 86 52 75 53 56 C53 49 63 49 63 58 C63 75 65 89 73 101 M47 103 C52 96 57 86 59 75 M55 106 C57 103 60 97 62 92"/>
+            <TextBlock Style="{StaticResource LoginFeedback}" Text="{Binding FingerprintNotice}"/>
+            <Button Content="관리자 설정" Command="{x:Static local:MainWindow.AdminSensorSettingsCommand}"
+                    HorizontalAlignment="Center" Margin="0,12,0,0" Padding="12,4" FontSize="14"
+                    Foreground="{DynamicResource ConsoleMutedBrush}" Background="Transparent" BorderThickness="0"/>
+          </StackPanel></Viewbox>
+        </Border>
+      </Grid>
+    </Border>
+  </DataTemplate>
+</ResourceDictionary>

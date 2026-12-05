@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <SolidColorBrush x:Key="ConsoleCanvasBrush" Color="#111C28" />
+  <SolidColorBrush x:Key="ConsolePanelBrush" Color="#1B2631" />
+  <SolidColorBrush x:Key="ConsoleHeaderBrush" Color="#000000" />
+  <SolidColorBrush x:Key="ConsoleBandBrush" Color="#253340" />
+  <SolidColorBrush x:Key="ConsoleControlBrush" Color="#2A3846" />
+  <SolidColorBrush x:Key="ConsoleLineBrush" Color="#62717F" />
+  <SolidColorBrush x:Key="ConsoleGridLineBrush" Color="#3D4D5B" />
+  <SolidColorBrush x:Key="ConsoleInkBrush" Color="#F8FAFC" />
+  <SolidColorBrush x:Key="ConsoleMutedBrush" Color="#D0DAE3" />
+  <SolidColorBrush x:Key="ConsoleFocusBrush" Color="#40AEFF" />
+  <SolidColorBrush x:Key="ConsoleSelectedBrush" Color="#0966C6" />
+  <SolidColorBrush x:Key="ConsolePresetBrush" Color="#35638F" />
+  <SolidColorBrush x:Key="ConsoleGoodBrush" Color="#64E285" />
+  <SolidColorBrush x:Key="ConsoleBadBrush" Color="#FF808C" />
+  <SolidColorBrush x:Key="ConsoleRejectRowBrush" Color="#572D39" />
+  <SolidColorBrush x:Key="ConsoleHighlightBrush" Color="#4489BAE6" />
+  <SolidColorBrush x:Key="ConsoleClockBrush" Color="#FFC14F" />
+  <SolidColorBrush x:Key="ConsoleRunFillBrush" Color="#174423" />
+  <SolidColorBrush x:Key="ConsoleRunInkBrush" Color="#ACF5B7" />
+  <SolidColorBrush x:Key="ConsoleRunLineBrush" Color="#62D178" />
+  <SolidColorBrush x:Key="ConsoleWarningSurfaceBrush" Color="#493C24" />
+  <SolidColorBrush x:Key="LoginFingerprintBrush" Color="#9ECBED" />
+  <SolidColorBrush x:Key="LoginButtonBrush" Color="#326CA3" />
+</ResourceDictionary>

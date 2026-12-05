@@ -1,0 +1,224 @@
+<Window x:Class="VisionCell.Wpf.Assistant.AssistantReportWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="{Binding Answer.Title}" Width="820" Height="700" MinWidth="640" MinHeight="480"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{DynamicResource ConsoleCanvasBrush}" Foreground="{DynamicResource ConsoleInkBrush}">
+  <Window.Resources>
+    <BooleanToVisibilityConverter x:Key="Show"/>
+    <Style x:Key="Heading" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="14"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Margin" Value="0,14,0,6"/>
+    </Style>
+    <DataTemplate x:Key="Badge">
+      <Border Background="{DynamicResource ConsoleBandBrush}" CornerRadius="3" Padding="7,2" Margin="4,0,0,4">
+        <TextBlock Text="{Binding}" FontSize="12" Foreground="{DynamicResource ConsoleMutedBrush}"/>
+      </Border>
+    </DataTemplate>
+    <DataTemplate x:Key="Kpi">
+      <Border Background="{DynamicResource ConsoleBandBrush}" CornerRadius="5" Padding="10,6" Margin="0,0,8,0">
+        <StackPanel>
+          <TextBlock Text="{Binding Label}" FontSize="12" Foreground="{DynamicResource ConsoleMutedBrush}"/>
+          <TextBlock x:Name="KpiValue" Text="{Binding Value}" FontSize="24" FontWeight="SemiBold"/>
+        </StackPanel>
+      </Border>
+      <DataTemplate.Triggers>
+        <DataTrigger Binding="{Binding IsBad}" Value="True">
+          <Setter TargetName="KpiValue" Property="Foreground" Value="{DynamicResource ConsoleBadBrush}"/>
+        </DataTrigger>
+        <DataTrigger Binding="{Binding IsWarn}" Value="True">
+          <Setter TargetName="KpiValue" Property="Foreground" Value="{DynamicResource ConsoleClockBrush}"/>
+        </DataTrigger>
+      </DataTemplate.Triggers>
+    </DataTemplate>
+    <DataTemplate x:Key="ProcessRow">
+      <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource ConsoleGridLineBrush}" Padding="4,6">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="1.1*"/><ColumnDefinition Width="1.3*"/><ColumnDefinition Width="1.7*"/><ColumnDefinition Width="1.3*"/>
+          </Grid.ColumnDefinitions>
+          <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold"/>
+          <TextBlock Grid.Column="1" Text="{Binding Done}" FontSize="13" TextWrapping="Wrap"/>
+          <TextBlock Grid.Column="2" Text="{Binding Failures}" FontSize="13" TextWrapping="Wrap"/>
+          <TextBlock Grid.Column="3" Text="{Binding Issues}" FontSize="13" TextWrapping="Wrap"/>
+        </Grid>
+      </Border>
+    </DataTemplate>
+    <DataTemplate x:Key="TimelineRow">
+      <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource ConsoleGridLineBrush}" Padding="0,5">
+        <Grid>
+          <Grid.ColumnDefinitions><ColumnDefinition Width="66"/><ColumnDefinition Width="70"/><ColumnDefinition/></Grid.ColumnDefinitions>
+          <TextBlock Text="{Binding Time}" FontSize="13" Foreground="{DynamicResource ConsoleMutedBrush}"/>
+          <TextBlock Grid.Column="1" Text="{Binding Device}" FontSize="13" FontWeight="SemiBold"/>
+          <TextBlock Grid.Column="2" Text="{Binding Text}" FontSize="13" TextWrapping="Wrap"/>
+        </Grid>
+      </Border>
+    </DataTemplate>
+    <DataTemplate x:Key="Bullet">
+      <TextBlock Text="{Binding StringFormat='· {0}'}" TextWrapping="Wrap" FontSize="13" Margin="0,2,0,0"/>
+    </DataTemplate>
+    <DataTemplate x:Key="Evidence">
+      <TextBlock Text="{Binding Caption}" TextWrapping="Wrap" FontSize="12" Margin="0,2"/>
+    </DataTemplate>
+    <Style x:Key="ReportDetail" TargetType="Expander">
+      <Setter Property="Margin" Value="0,10,0,2"/>
+      <Setter Property="Foreground" Value="{DynamicResource ConsoleInkBrush}"/>
+      <Setter Property="IsExpanded" Value="True"/>
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding Answer.Report.IsHandover}" Value="True"><Setter Property="IsExpanded" Value="False"/></DataTrigger>
+      </Style.Triggers>
+    </Style>
+  </Window.Resources>
+
+  <DockPanel Margin="16">
+    <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+      <Button DockPanel.Dock="Right" Content="닫기" Click="CloseWindow" Style="{DynamicResource ConsoleButton}" Padding="14,5"/>
+      <Button DockPanel.Dock="Right" Content="텍스트 복사" Click="CopyText" Style="{DynamicResource ConsoleButton}" Padding="14,5" Margin="0,0,8,0"/>
+      <TextBlock Text="{Binding StatusLine}" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource ConsoleMutedBrush}"
+                 Visibility="{Binding ShowStatus, Converter={StaticResource Show}}"/>
+    </DockPanel>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+      <Border Background="{DynamicResource ConsolePanelBrush}" BorderBrush="{DynamicResource ConsoleLineBrush}"
+              BorderThickness="1" CornerRadius="6" Padding="18,14">
+        <StackPanel>
+          <DockPanel>
+            <ItemsControl DockPanel.Dock="Right" ItemsSource="{Binding Answer.Report.Badges}" ItemTemplate="{StaticResource Badge}"
+                          VerticalAlignment="Top" MaxWidth="360">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel HorizontalAlignment="Right"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            </ItemsControl>
+            <StackPanel>
+              <TextBlock Text="{Binding Answer.Title}" FontSize="20" FontWeight="SemiBold"/>
+              <TextBlock Text="{Binding Answer.Report.Range}" FontSize="12" Foreground="{DynamicResource ConsoleMutedBrush}" Margin="0,2,0,0"/>
+            </StackPanel>
+          </DockPanel>
+          <Border BorderThickness="0,1,0,0" BorderBrush="{DynamicResource ConsoleGridLineBrush}" Margin="0,10,0,12"/>
+
+          <ItemsControl ItemsSource="{Binding Answer.Report.Kpis}" ItemTemplate="{StaticResource Kpi}">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          </ItemsControl>
+
+          <StackPanel Visibility="{Binding Answer.Report.IsHandover, Converter={StaticResource Show}}">
+            <TextBlock Text="{Binding Answer.Report.Handover.Pending}" Foreground="{DynamicResource ConsoleMutedBrush}" FontSize="13">
+              <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Margin" Value="0,5,0,0"/>
+                <Style.Triggers><DataTrigger Binding="{Binding Answer.Report.Handover.Pending}" Value=""><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers>
+              </Style></TextBlock.Style>
+            </TextBlock>
+            <TextBlock Text="품질" Style="{StaticResource Heading}"/>
+            <TextBlock Text="{Binding Answer.Report.Handover.Quality}" TextWrapping="Wrap" FontSize="13"/>
+            <ItemsControl ItemsSource="{Binding Answer.Report.Handover.Groups}">
+              <ItemsControl.ItemTemplate><DataTemplate>
+                <Expander Header="{Binding Heading}" Margin="0,5,0,0" FontSize="13" Foreground="{DynamicResource ConsoleInkBrush}">
+                  <ItemsControl ItemsSource="{Binding Readings}" ItemTemplate="{StaticResource Bullet}" Margin="18,3,0,4"/>
+                </Expander>
+              </DataTemplate></ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="빈 팔레트 교체" Style="{StaticResource Heading}"/>
+            <TextBlock Text="{Binding Answer.Report.Handover.Pallet}" FontSize="14" TextWrapping="Wrap"/>
+            <TextBlock Text="{Binding Answer.ChecksHeading}" Style="{StaticResource Heading}"/>
+            <Border CornerRadius="4" Padding="10,6" Background="{DynamicResource ConsoleHighlightBrush}">
+              <ItemsControl ItemsSource="{Binding Answer.Checks}" ItemTemplate="{StaticResource Bullet}"/>
+            </Border>
+          </StackPanel>
+          <Expander Header="공정 상세" Style="{StaticResource ReportDetail}">
+          <StackPanel Margin="4,5,0,0">
+          <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource ConsoleLineBrush}" Padding="4,0,4,4">
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.1*"/><ColumnDefinition Width="1.3*"/><ColumnDefinition Width="1.7*"/><ColumnDefinition Width="1.3*"/>
+              </Grid.ColumnDefinitions>
+              <TextBlock Text="공정" FontSize="12" Foreground="{DynamicResource ConsoleMutedBrush}"/>
+              <TextBlock Grid.Column="1" Text="작업 실적" FontSize="12" Foreground="{DynamicResource ConsoleMutedBrush}"/>
+              <TextBlock Grid.Column="2" Text="실패·재시도" FontSize="12" Foreground="{DynamicResource ConsoleMutedBrush}"/>
+              <TextBlock Grid.Column="3" FontSize="12" Foreground="{DynamicResource ConsoleMutedBrush}">
+                <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Text" Value="오류·연결 상태"/>
+                  <Style.Triggers><DataTrigger Binding="{Binding Answer.Report.IsHandover}" Value="True"><Setter Property="Text" Value="조회 시점 연결 상태"/></DataTrigger></Style.Triggers>
+                </Style></TextBlock.Style>
+              </TextBlock>
+            </Grid>
+          </Border>
+          <ItemsControl ItemsSource="{Binding Answer.Report.Processes}" ItemTemplate="{StaticResource ProcessRow}"/>
+          </StackPanel>
+          </Expander>
+
+          <Grid Margin="0,4,0,0">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="1.25*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <StackPanel>
+              <Expander Header="{Binding Answer.Report.TimelineHeading}" Style="{StaticResource ReportDetail}">
+              <StackPanel Margin="4,5,0,0">
+              <ItemsControl ItemsSource="{Binding Answer.Report.Timeline}" ItemTemplate="{StaticResource TimelineRow}"
+                            Visibility="{Binding Answer.Report.HasTimeline, Converter={StaticResource Show}}"/>
+              <TextBlock Text="{Binding Answer.Report.EmptyTimeline}" TextWrapping="Wrap" FontSize="13" Foreground="{DynamicResource ConsoleMutedBrush}">
+                <TextBlock.Style>
+                  <Style TargetType="TextBlock">
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding Answer.Report.HasTimeline}" Value="True">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                      </DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </TextBlock.Style>
+              </TextBlock>
+              </StackPanel>
+              </Expander>
+              <StackPanel Visibility="{Binding Answer.Report.HasDefects, Converter={StaticResource Show}}">
+                <TextBlock Text="불량 유형" Style="{StaticResource Heading}"/>
+                <TextBlock Text="{Binding Answer.Report.Defects}" FontSize="13" TextWrapping="Wrap"/>
+              </StackPanel>
+            </StackPanel>
+            <StackPanel Grid.Column="2" Width="250" Margin="16,0,0,0" Visibility="{Binding ShowModelSummary, Converter={StaticResource Show}}">
+              <StackPanel Visibility="{Binding ShowModelSummary, Converter={StaticResource Show}}">
+              <TextBlock Text="AI 요약 · 추정 포함" Style="{StaticResource Heading}"/>
+              <Border CornerRadius="5" Padding="10,8" Background="{DynamicResource ConsoleWarningSurfaceBrush}">
+                <TextBlock FontSize="13" TextWrapping="Wrap">
+                  <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                      <Setter Property="Text" Value="{Binding Explanation}"/>
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding HasExplanation}" Value="False">
+                          <Setter Property="Text" Value="AI 설명 없음 · 위 숫자와 시간순 기록을 기준으로 확인하세요."/>
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </TextBlock.Style>
+                </TextBlock>
+              </Border>
+              <TextBlock Text="{Binding Notice}" FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource ConsoleMutedBrush}"
+                         Visibility="{Binding HasNotice, Converter={StaticResource Show}}" Margin="0,4,0,0"/>
+              </StackPanel>
+              <TextBlock Text="{Binding Answer.ChecksHeading}" Style="{StaticResource Heading}" Visibility="{Binding HasChecks, Converter={StaticResource Show}}"/>
+              <Border CornerRadius="5" Padding="10,8" Background="{DynamicResource ConsoleHighlightBrush}"
+                      Visibility="{Binding HasChecks, Converter={StaticResource Show}}">
+                <StackPanel>
+                  <ItemsControl ItemsSource="{Binding Answer.Checks}" ItemTemplate="{StaticResource Bullet}"/>
+                  <TextBlock Text="{Binding AiCheck, StringFormat='· AI 제안 · {0}'}" TextWrapping="Wrap" FontSize="13"
+                             Visibility="{Binding HasAiCheck, Converter={StaticResource Show}}" Margin="0,2,0,0"/>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+          </Grid>
+          <Expander Header="집계 기준 및 조회 범위" Style="{StaticResource ReportDetail}"
+                    Visibility="{Binding Answer.Report.IsHandover, Converter={StaticResource Show}}">
+            <StackPanel Margin="4,5,0,0">
+              <TextBlock Text="PC 현지 시각 기준으로 오늘 발생해 서버에 저장된 최종 검사 기록을 셉니다. 불량률은 정상·불량 판정을 마친 제품 중 불량의 비율입니다. 팔레트 교체는 CAM3가 빈 팔레트를 확인한 기록 기준입니다."
+                         TextWrapping="Wrap" FontSize="13"/>
+              <ItemsControl ItemsSource="{Binding Answer.Limits}" ItemTemplate="{StaticResource Bullet}" Margin="0,4,0,0"/>
+            </StackPanel>
+          </Expander>
+
+          <Expander Header="{Binding Answer.EvidenceHeader}" Margin="0,14,0,0" FontSize="12"
+                    Visibility="{Binding HasEvidence, Converter={StaticResource Show}}" Foreground="{DynamicResource ConsoleMutedBrush}">
+            <ItemsControl ItemsSource="{Binding Answer.Evidence}" ItemTemplate="{StaticResource Evidence}"/>
+          </Expander>
+          <Expander Header="집계 기준 및 조회 범위" Margin="0,6,0,0" FontSize="12" Foreground="{DynamicResource ConsoleMutedBrush}"
+                    Visibility="{Binding ShowModelSummary, Converter={StaticResource Show}}">
+            <StackPanel>
+              <TextBlock Text="{Binding Answer.Basis}" FontSize="12" TextWrapping="Wrap"/>
+              <ItemsControl ItemsSource="{Binding Answer.Limits}" ItemTemplate="{StaticResource Bullet}"/>
+            </StackPanel>
+          </Expander>
+        </StackPanel>
+      </Border>
+    </ScrollViewer>
+  </DockPanel>
+</Window>

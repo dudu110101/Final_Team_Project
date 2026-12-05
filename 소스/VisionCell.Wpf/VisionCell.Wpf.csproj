@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows10.0.17763.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>VisionCell.Wpf</AssemblyName>
+    <RootNamespace>VisionCell.Wpf</RootNamespace>
+    <StartupObject>VisionCell.Wpf.Bootstrap</StartupObject>
+    <Cam2InspectionSource Condition="'$(Cam2InspectionSource)' == '' and Exists('../VisionCell.Cam2Inspection/UpperLiveInspection.cs')">../VisionCell.Cam2Inspection</Cam2InspectionSource>
+    <Cam2InspectionSource Condition="'$(Cam2InspectionSource)' == ''">../../../../VisionCell.Cam2Inspection</Cam2InspectionSource>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="ConnectionChecks" />
+    <Compile Remove="InspectionAdmin/**" />
+    <Compile Include="$(Cam2InspectionSource)/*.cs" Exclude="$(Cam2InspectionSource)/Program.cs" Link="Cam2Inspection/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="$(Cam2InspectionSource)/InspectionPage.html" LogicalName="InspectionPage.html" />
+    <Using Include="System.IO" />
+    <Page Remove="InspectionAdmin/**" />
+    <ProjectReference Include="InspectionAdmin/VisionCell.InspectionAdmin.csproj" />
+    <ProjectReference Include="../VisionCell.Supply/VisionCell.Supply.csproj" />
+    <None Update="calibration/*.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <EmbeddedResource Include="CAM3_새구도_설정/*.json" LogicalName="CAM3.%(Filename)%(Extension)" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3537.50" />
+    <PackageReference Include="DocumentFormat.OpenXml" Version="3.3.0" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.32" />
+    <PackageReference Include="System.IO.Ports" Version="8.0.0" />
+    <PackageReference Include="PDFsharp-WPF" Version="6.2.4" />
+  </ItemGroup>
+</Project>

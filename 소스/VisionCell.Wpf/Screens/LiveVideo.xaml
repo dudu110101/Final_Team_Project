@@ -1,0 +1,52 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:local="clr-namespace:VisionCell.Wpf">
+  <DataTemplate x:Key="LiveFeedView">
+    <Grid>
+      <Grid.RowDefinitions><RowDefinition Height="38"/><RowDefinition/><RowDefinition Height="27"/></Grid.RowDefinitions>
+      <Border Background="{DynamicResource BarBrush}" Padding="9,0">
+        <DockPanel>
+          <TextBlock x:Name="Status" DockPanel.Dock="Right" Text="{Binding Connection.Status, StringFormat='● {0}'}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}"/>
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Text="{Binding Camera.Channel}" FontFamily="Consolas" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
+            <Rectangle Width="1" Height="15" Fill="{DynamicResource EdgeBrush}" Margin="9,0"/>
+            <TextBlock Text="{Binding Camera.Name}" FontWeight="SemiBold"/>
+          </StackPanel>
+        </DockPanel>
+      </Border>
+      <Grid Grid.Row="1" Background="#171D20" ClipToBounds="True">
+        <Image Source="{Binding Image}" Stretch="Uniform"/>
+        <TextBlock x:Name="FeedNotice" Text="{Binding Message}" Foreground="White" FontSize="15"
+                   HorizontalAlignment="Center" VerticalAlignment="Center" Margin="10" TextAlignment="Center" TextWrapping="Wrap"/>
+      </Grid>
+      <DockPanel Grid.Row="2" Margin="8,0">
+        <TextBlock DockPanel.Dock="Right" Text="{Binding LastFrame, StringFormat='마지막 수신 {0}'}" Style="{DynamicResource SmallLabel}" FontSize="12"/>
+        <TextBlock Text="실제 영상" Style="{DynamicResource SmallLabel}" FontSize="12"/>
+      </DockPanel>
+    </Grid>
+    <DataTemplate.Triggers>
+      <DataTrigger Binding="{Binding State}" Value="{x:Static local:FeedState.Online}">
+        <Setter TargetName="Status" Property="Foreground" Value="{DynamicResource GoodBrush}"/>
+        <Setter TargetName="FeedNotice" Property="Visibility" Value="Collapsed"/>
+      </DataTrigger>
+      <DataTrigger Binding="{Binding Connection.Status}" Value="재확인 중">
+        <Setter TargetName="Status" Property="Foreground" Value="#E9AF38"/>
+      </DataTrigger>
+      <DataTrigger Binding="{Binding Connection.IsLost}" Value="True">
+        <Setter TargetName="Status" Property="Foreground" Value="{DynamicResource BadBrush}"/>
+      </DataTrigger>
+    </DataTemplate.Triggers>
+  </DataTemplate>
+  <DataTemplate x:Key="LiveCameraScreen">
+    <Grid Margin="14,9,14,10">
+      <Grid.RowDefinitions><RowDefinition Height="42"/><RowDefinition/></Grid.RowDefinitions>
+      <DockPanel Margin="0,0,0,6">
+        <Button DockPanel.Dock="Left" Content="←" ToolTip="뒤로 가기 (Esc)" Width="38" Command="{Binding BackCommand}" Margin="0,0,12,0"/>
+        <TextBlock Text="실시간 카메라 영상" Style="{DynamicResource Heading}"/>
+      </DockPanel>
+      <Border Grid.Row="1" Style="{DynamicResource Panel}" Padding="0">
+        <ContentControl Content="{Binding SelectedFeed}" ContentTemplate="{StaticResource LiveFeedView}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
+      </Border>
+    </Grid>
+  </DataTemplate>
+</ResourceDictionary>

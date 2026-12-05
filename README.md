@@ -1,44 +1,46 @@
-# Final Team Project
+# VisionCell · 기어 검사 자동화
 
-팀 프로젝트를 시작하기 위한 협업 저장소입니다. 기술 스택과 팀원별 담당 범위는 아직 결정되지 않았습니다. 현재 애플리케이션 코드와 실행 명령은 없습니다.
+VisionCell은 기어 공급, 외관·높이 검사, 팔레트 적재와 AGV 이송을 한 화면에서 운영하는 Windows 작업자 프로그램입니다. 이 저장소의 기준은 **2026년 12월 5일 실장비용 통합본**입니다.
 
-## 프로젝트 정보
+## 공정과 소스
 
-- 팀 저장소: https://github.com/dudu110101/Final_Team_Project
-- 통합 기준 브랜치: `main`
-- 협업: 개인 포크 없이 이 저장소의 작업 브랜치에서 `main`으로 PR 제출
-- 기본 병합 방식: 작업별 단기 브랜치는 Squash and merge
-- 팀원에게 필요한 권한: 팀 저장소에 작업 브랜치를 push할 수 있는 쓰기 권한
+| 공정 | 주요 동작 | PC 소스 | 장비 코드 |
+| --- | --- | --- | --- |
+| CAM1 공급부 | 공급팔, 투입 실린더, 공급 카메라 | [VisionCell.Supply](소스/VisionCell.Supply/), [Teaching.Core](소스/Teaching.Core/) | [라즈베리파이 중계와 Arduino Mega](장비/CAM1/) |
+| CAM2 검사부 | 상단 외관·QR·직경, 측면 높이, 검사 사진과 결과 전송, 불량 배출 | [C# 검사 워커](소스/VisionCell.Cam2Inspection/), [작업자 화면](소스/VisionCell.Wpf/) | [Raspberry Pi 5 배출 제어](장비/CAM2/cam2_reject_pi.py) |
+| CAM3 적재부 | 적재팔, 컨베이어 시작·정지, 6칸 만재 감지와 빈 팔레트 확인 | [PalletArm](소스/VisionCell.Wpf/PalletArm/) | [라즈베리파이 중계](장비/CAM3/arm_wifi2.py), [컨베이어 Mega 보관본](장비/로컬보관코드_실장비일치미확인/MegaArmConveyor/) |
+| AGV 1 | 정상 팔레트 이송, ESP-01 연결과 운행 상태 | [ESP 클라이언트](소스/VisionCell.Wpf/Agv1EspClient.cs) | [Wi-Fi 펌웨어](장비/AGV1/agv1_wifi/) |
+| AGV 2 | 불량품 이송, 라인 추종과 지게 제어 | [라즈베리파이 클라이언트](소스/VisionCell.Wpf/Agv2BridgeClient.cs) | [주행·중계 파이썬](장비/AGV2/) |
 
-## 처음 참여하기
+[작업자 프로그램](소스/VisionCell.Wpf/)은 장비 상태, 경보, 제품 이력과 Excel·PDF 보고서를 표시합니다. [AI 도우미](소스/VisionCell.Wpf/Assistant/)는 공정 기록을 읽어 현황과 일일보고서를 보여 줍니다. 로컬 Ollama에 기본 모델 `qwen3:4b-instruct-2507-q4_K_M`을 설치하면 설명을 생성하며, 모델 연결이 없을 때도 기록 요약을 볼 수 있습니다.
 
-관리자에게 쓰기 권한을 요청하고 초대를 수락한 뒤 저장소를 복제합니다. 권한이 없으면 포크로 우회하지 않고 로컬에서 작업하며 관리자에게 권한을 요청합니다.
+## 빌드와 현장 실행
 
-```sh
-git clone https://github.com/dudu110101/Final_Team_Project.git
-cd Final_Team_Project
-git switch main
-git pull --ff-only origin main
-git switch -c codex/short-task-name
+Windows x64에서 .NET 8 SDK와 Windows SDK가 필요합니다. CAM2 상세 화면은 Microsoft Edge WebView2 런타임을 사용합니다. 저장소 루트에서 다음 명령을 실행합니다.
+
+```powershell
+dotnet build .\소스\VisionCell.Wpf\VisionCell.sln -c Release
+dotnet publish .\소스\VisionCell.Wpf\VisionCell.Wpf.csproj -c Release -p:PublishProfile=Compact -o .\Windows-x64_CAM3_ServerEvents
 ```
 
-작업마다 짧은 수명의 브랜치를 만들고 변경과 관련 문서를 함께 커밋합니다. 브랜치 이름은 기본적으로 `codex/작업명`을 사용하며, 팀에서 다른 규칙을 합의하면 함께 갱신합니다.
+현장 실행에는 빌드 결과 외에 해당 설비의 카메라 보정값과 저장된 로봇 자세가 필요합니다. 팀 내부에서 받은 12월 5일 실행 패키지의 `Inspection`, `저장데이터`, `설정_참고`, `teaching-arm-v1.json`, `teaching-arm-v1.json.camera.json`, `Windows-x64_CAM3_ServerEvents/calibration`을 같은 상대 경로에 둡니다. 이 값들은 각 카메라와 로봇 설치 상태에 대응합니다. [Start_VisionCell.cmd](Start_VisionCell.cmd)는 저장 자세를 Windows 사용자 프로필에 적용한 뒤 프로그램을 실행합니다. 배포 설정이 달라져 기존 자세를 교체할 때는 초기화 스크립트가 이전 값을 별도 폴더에 백업합니다.
 
-```sh
-git add <변경한-파일>
-git commit -m "변경 내용 요약"
-git push -u origin codex/short-task-name
+작업자 로그인은 외장 지문센서와 팀의 V5 중앙 서버를 사용합니다. AGV 1·2 주소는 로그인 전 시스템 연결에서 설정하고, CAM2 불량 배출 파이는 검사 화면의 **배출 설정**에서 지정합니다. 중앙 서버·DB와 관리자 앱은 별도 배포 구성입니다.
+
+AGV 1의 Wi-Fi 펌웨어는 [wifi_secrets.example.h](장비/AGV1/agv1_wifi/wifi_secrets.example.h)를 같은 폴더의 `wifi_secrets.h`로 복사하고 현장 Wi-Fi 값을 채운 뒤 빌드합니다. 컨베이어 Mega 보관본은 현장 보드와 펌웨어 버전 일치 여부가 확인되지 않은 소스입니다.
+
+## 확인 명령
+
+Windows에서 [ConnectionChecks](소스/ConnectionChecks/)로 연결, 운행 기록, 검사 이력, 팔레트 교체 로직을 확인할 수 있습니다. 옵션 없이 실행하면 기본 검사, `--pallet-agvs`와 `--cam2-archive`는 각 기능별 검사입니다.
+
+```powershell
+dotnet run --project .\소스\ConnectionChecks\ConnectionChecks.csproj -c Release
+dotnet run --project .\소스\ConnectionChecks\ConnectionChecks.csproj -c Release -- --pallet-agvs
+dotnet run --project .\소스\ConnectionChecks\ConnectionChecks.csproj -c Release -- --cam2-archive
 ```
 
-GitHub에서 **base: main**, **head: 작업 브랜치**, **대상: 이 팀 저장소**로 PR을 만듭니다. 변경 목적, 검증 결과, 미실행 항목을 PR 템플릿에 작성합니다. 검토만 요청된 PR은 임의로 수정하거나 병합하지 않습니다.
+GitHub의 [기본 저장소 검사](.github/workflows/repository-check.yml)는 추적 파일의 공백 오류와 필수 문서를 검사합니다. 현장 장비 운전과 서버 연결은 해당 환경에서 확인합니다.
 
-## 문서와 검증
+## 팀 협업
 
-- [작업 지침](AGENTS.md): Codex의 조사·검토·통합 기준
-- [팀 합의와 결정 대기 항목](docs/team-agreement.md): 담당, 스택, 공통 계약, 검증 기준
-- [PR 템플릿](.github/pull_request_template.md)
-- [기본 저장소 검사](.github/workflows/repository-check.yml)
-
-현재 CI는 공백 오류와 필수 문서 존재만 검사합니다. 애플리케이션 빌드·테스트를 검증하지 않습니다. 기술 스택을 정한 뒤 설치·실행·빌드·테스트 명령과 환경변수 예시를 이 README에 추가하고 해당 CI를 구성해야 합니다.
-
-PR 검토 후 해결할 문제가 없고 필요한 검사가 충족되면 Squash and merge합니다. 문서의 협업 규칙은 GitHub 보호 규칙이 실제 적용되었다는 뜻이 아닙니다. 현재 권한·브랜치 보호·병합 옵션은 별도 설정 및 확인 대상입니다.
+팀 저장소에서 작업 브랜치를 만들고 `main`으로 PR을 제출합니다. [작업 지침](AGENTS.md), [팀 합의](docs/team-agreement.md), [PR 템플릿](.github/pull_request_template.md)을 참고하세요. 빌드 결과, 현장 보정값, 검사 사진·로그 및 Wi-Fi 설정은 각 배포 환경에서 관리합니다.

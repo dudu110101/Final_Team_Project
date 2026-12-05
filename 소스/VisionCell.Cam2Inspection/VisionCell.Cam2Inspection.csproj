@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="InspectionPage.html" LogicalName="InspectionPage.html" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(VisionCellOpenCvDirectory)' == ''">
+    <PackageReference Include="OpenCvSharp4" Version="4.11.0.20250507" />
+    <PackageReference Include="OpenCvSharp4.runtime.win" Version="4.11.0.20250507" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(VisionCellOpenCvDirectory)' != ''">
+    <Reference Include="OpenCvSharp" HintPath="$(VisionCellOpenCvDirectory)/OpenCvSharp.dll" />
+    <None Include="$(VisionCellOpenCvDirectory)/OpenCvSharpExtern.dll" Link="OpenCvSharpExtern.dll" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

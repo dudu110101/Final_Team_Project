@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl x:Class="VisionCell.Wpf.Archive.ProductHistoryView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:a="clr-namespace:VisionCell.Wpf.Archive" Background="{DynamicResource ConsoleCanvasBrush}" Foreground="{DynamicResource ConsoleInkBrush}" Focusable="True">
+  <Grid Margin="13,8,13,10">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="36" />
+      <RowDefinition Height="52" />
+      <RowDefinition Height="1*" />
+      <RowDefinition Height="38" />
+      <RowDefinition Height="1.03*" />
+    </Grid.RowDefinitions>
+    <DockPanel Background="{DynamicResource ConsoleBandBrush}">
+      <Button DockPanel.Dock="Right" Margin="2" Padding="14,0" Content="← 뒤로가기" Style="{DynamicResource ConsoleButton}" Click="GoBack" />
+      <Rectangle DockPanel.Dock="Left" Width="4" Fill="{DynamicResource ConsoleInkBrush}" Margin="7,6,0,6" />
+      <TextBlock Text="제품 이력" Style="{DynamicResource SectionLabel}" />
+    </DockPanel>
+    <TextBlock Grid.Row="1" Name="Status" VerticalAlignment="Center" Margin="8,0" Foreground="{DynamicResource ConsoleMutedBrush}" AutomationProperties.LiveSetting="Polite" />
+    <a:InspectionGrid x:Name="Records" SelectionChanged="SelectionChanged" Grid.Row="2" />
+    <DockPanel Grid.Row="3" Margin="0,6,0,4" Background="{DynamicResource ConsoleBandBrush}">
+      <Rectangle DockPanel.Dock="Left" Width="4" Fill="{DynamicResource ConsoleInkBrush}" Margin="7,4,0,4" />
+      <TextBlock Name="DetailTitle" Text="선택 제품 상세" Style="{DynamicResource SectionLabel}" />
+    </DockPanel>
+    <Grid Row="4">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="1*" />
+        <ColumnDefinition Width="1*" />
+        <ColumnDefinition Width="1.12*" />
+      </Grid.ColumnDefinitions>
+      <Border Style="{DynamicResource ConsolePanel}" Margin="0,0,5,0">
+        <DockPanel>
+          <DockPanel DockPanel.Dock="Top">
+            <Button x:Name="SwitchTopPhoto" DockPanel.Dock="Right" Margin="2" Padding="8,0" Visibility="Collapsed"
+                    Content="QR 사진 보기" Style="{DynamicResource ConsoleButton}" Click="SwitchTopPhotoClick" />
+            <TextBlock x:Name="TopCaption" Text="상단 · 외관 검사 사진" Style="{DynamicResource SectionLabel}" />
+          </DockPanel>
+          <TextBlock x:Name="QrPhotoStatus" DockPanel.Dock="Bottom" Margin="8,2,8,4" TextWrapping="Wrap"
+                     Foreground="{DynamicResource ConsoleMutedBrush}" Visibility="Collapsed" />
+          <Grid ClipToBounds="True" Margin="4">
+            <Image x:Name="TopPhoto" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
+            <TextBlock x:Name="TopMessage" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource ConsoleMutedBrush}" />
+          </Grid>
+        </DockPanel>
+      </Border>
+      <Border Grid.Column="1" Style="{DynamicResource ConsolePanel}" Margin="0,0,5,0">
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Top" Text="측면 · 높이 검사 사진" Style="{DynamicResource SectionLabel}" />
+          <Grid ClipToBounds="True" Margin="4">
+            <Image x:Name="SidePhoto" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
+            <TextBlock x:Name="SideMessage" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource ConsoleMutedBrush}" />
+          </Grid>
+        </DockPanel>
+      </Border>
+      <Border Grid.Column="2" Style="{DynamicResource ConsolePanel}">
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Top" Text="검사 결과" Style="{DynamicResource SectionLabel}" />
+          <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="9,2,5,4">
+            <TextBlock x:Name="Details" TextWrapping="Wrap" LineHeight="23" />
+          </ScrollViewer>
+        </DockPanel>
+      </Border>
+    </Grid>
+  </Grid>
+</UserControl>

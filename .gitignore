@@ -33,4 +33,22 @@ Desktop.ini
 tmp/
 temp/
 
-# Add stack-specific dependency/build rules when the stack is agreed.
+# Build outputs
+[Bb]in/
+[Oo]bj/
+.vs/
+*.user
+*.suo
+Windows-x64_CAM3_ServerEvents/
+*.zip
+__pycache__/
+*.py[cod]
+
+# Site-specific settings and inspection evidence
+/Inspection/
+/저장데이터/
+/설정_참고/
+/teaching-arm-v1.json
+/teaching-arm-v1.json.camera.json
+/소스/VisionCell.Wpf/calibration/
+wifi_secrets.h

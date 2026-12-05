@@ -1,0 +1,9 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <SolidColorBrush x:Key="ConsoleCanvasBrush" Color="#F5F6F8"/>
+    <SolidColorBrush x:Key="ConsolePanelBrush" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="ConsoleInkBrush" Color="#171A1E"/>
+    <SolidColorBrush x:Key="ConsoleMutedBrush" Color="#58616B"/>
+    <SolidColorBrush x:Key="ConsoleLineBrush" Color="#C8CED5"/>
+    <SolidColorBrush x:Key="ConsoleGridLineBrush" Color="#E2E6EB"/>
+    <SolidColorBrush x:Key="ConsoleBandBrush" Color="#E9EDF2"/>
+</ResourceDictionary>

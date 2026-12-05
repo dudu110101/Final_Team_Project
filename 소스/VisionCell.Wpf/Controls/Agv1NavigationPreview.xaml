@@ -1,0 +1,135 @@
+<UserControl x:Class="VisionCell.Wpf.Controls.Agv1NavigationPreview"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Name="Preview">
+  <UserControl.Resources>
+    <Style x:Key="InfoRow" TargetType="Border">
+      <Setter Property="BorderBrush" Value="{DynamicResource ConsoleLineBrush}" />
+      <Setter Property="BorderThickness" Value="0,0,0,1" />
+      <Setter Property="Padding" Value="0,6" />
+    </Style>
+    <Style x:Key="Label" TargetType="TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource ConsoleMutedBrush}" />
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style x:Key="Value" TargetType="TextBlock">
+      <Setter Property="DockPanel.Dock" Value="Right" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="TextAlignment" Value="Right" />
+      <Setter Property="Margin" Value="6,0,0,0" />
+    </Style>
+    <PathGeometry x:Key="Agv1Track"
+                  Figures="M52,452 H859 V84 M859,364 C780,367 699,362 623,343 C555,326 484,291 484,260 V84 M484,260 C484,292 414,374 367,412 C343.5,431 319,452 298,452" />
+    <Style x:Key="StopName" TargetType="TextBlock">
+      <Setter Property="Height" Value="34" />
+      <Setter Property="TextAlignment" Value="Center" />
+      <Setter Property="FontSize" Value="24.5" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{DynamicResource ConsoleInkBrush}" />
+    </Style>
+  </UserControl.Resources>
+  <Grid>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="1.6*" />
+      <ColumnDefinition Width="10" />
+      <ColumnDefinition />
+    </Grid.ColumnDefinitions>
+    <Border Style="{DynamicResource ConsolePanel}">
+      <DockPanel>
+        <Border DockPanel.Dock="Top" Background="{DynamicResource ConsoleBandBrush}" Height="36" Padding="12,0">
+          <DockPanel VerticalAlignment="Center">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+              <TextBlock Margin="0,0,10,0" Foreground="{DynamicResource ConsoleMutedBrush}" Text="{Binding ConnectionText}" />
+              <TextBlock FontWeight="SemiBold" Foreground="{DynamicResource ConsoleFocusBrush}" Text="{Binding State}" />
+            </StackPanel>
+            <TextBlock FontWeight="SemiBold" Text="운행 위치" />
+          </DockPanel>
+        </Border>
+        <TextBlock DockPanel.Dock="Bottom" Margin="9,2,9,6" Style="{StaticResource Label}" TextWrapping="Wrap"
+                   Text="정지선 감지 기준 · 차량 위치는 설비 도착 시 표시" />
+        <Grid Background="{DynamicResource ConsoleCanvasBrush}" ClipToBounds="True">
+          <Viewbox Margin="4" Stretch="Uniform">
+            <Canvas Width="994" Height="552">
+              <Path x:Name="RouteTrack" Data="{StaticResource Agv1Track}" StrokeThickness="23" Style="{DynamicResource LaneEdge}" />
+              <Path x:Name="RouteSurface" Data="{StaticResource Agv1Track}" StrokeThickness="17.5" Style="{DynamicResource LaneSurface}" />
+              <Path x:Name="RouteCenter" Data="{StaticResource Agv1Track}" StrokeThickness="1.4" Style="{DynamicResource LaneCenter}" />
+              <Border x:Name="EquipmentStop" Canvas.Left="25" Canvas.Top="425" Width="54" Height="54"
+                      Style="{DynamicResource RouteStop}" />
+              <Border x:Name="LoadedPalletStop" Canvas.Left="832" Canvas.Top="57" Width="54" Height="54"
+                      Style="{DynamicResource RouteStop}" />
+              <Border x:Name="EmptyPalletStop" Canvas.Left="457" Canvas.Top="57" Width="54" Height="54"
+                      Style="{DynamicResource RouteStop}" />
+              <TextBlock x:Name="EquipmentLabel" Canvas.Left="2" Canvas.Top="483" Width="100" Text="설비"
+                         Style="{StaticResource StopName}" />
+              <TextBlock x:Name="LoadedPalletLabel" Canvas.Left="741" Canvas.Top="19" Width="236" Text="정상 팔레트 적재대"
+                         Style="{StaticResource StopName}" />
+              <TextBlock x:Name="EmptyPalletLabel" Canvas.Left="366" Canvas.Top="19" Width="236" Text="빈 팔레트 하역대"
+                         Style="{StaticResource StopName}" />
+              <Grid x:Name="Vehicle" Width="84" Height="68" Canvas.Left="10" Canvas.Top="418">
+                <Grid.Style>
+                  <Style TargetType="Grid">
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding ShowAgv1Marker}" Value="False">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                      </DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </Grid.Style>
+                <Viewbox x:Name="VehicleChassis" Height="66" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin=".5,.5">
+                  <Viewbox.RenderTransform><RotateTransform Angle="180" /></Viewbox.RenderTransform>
+                  <ContentControl Content="{Binding DataContext, ElementName=Preview}" ContentTemplate="{DynamicResource AgvMarkerShell}" />
+                </Viewbox>
+                <Border Width="48" Height="22" CornerRadius="3" HorizontalAlignment="Center" VerticalAlignment="Center" Background="#EEF2F1">
+                  <TextBlock x:Name="VehicleName" Text="{Binding DataContext.Name, ElementName=Preview}" FontFamily="Consolas"
+                             FontSize="14.5" FontWeight="Bold" Foreground="#243940" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+              </Grid>
+            </Canvas>
+          </Viewbox>
+        </Grid>
+      </DockPanel>
+    </Border>
+    <Border Grid.Column="2" Style="{DynamicResource ConsolePanel}" Padding="15">
+      <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel>
+          <TextBlock Text="차량 정보" Style="{DynamicResource Heading}" Margin="0,0,0,6" />
+          <Border Style="{StaticResource InfoRow}">
+            <DockPanel><TextBlock Text="{Binding Position}" Style="{StaticResource Value}" /><TextBlock Text="현재 위치" Style="{StaticResource Label}" /></DockPanel>
+          </Border>
+          <Border Style="{StaticResource InfoRow}">
+            <DockPanel><TextBlock Text="{Binding Target}" Style="{StaticResource Value}" /><TextBlock Text="목적지" Style="{StaticResource Label}" /></DockPanel>
+          </Border>
+          <Border Style="{StaticResource InfoRow}">
+            <DockPanel><TextBlock Text="{Binding Agv1Task}" Style="{StaticResource Value}" /><TextBlock Text="현재 작업 단계" Style="{StaticResource Label}" /></DockPanel>
+          </Border>
+          <Border Style="{StaticResource InfoRow}">
+            <DockPanel><TextBlock Text="{Binding DeliveredText}" Style="{StaticResource Value}" /><TextBlock Text="이송 완료" Style="{StaticResource Label}" /></DockPanel>
+          </Border>
+          <Border Style="{StaticResource InfoRow}">
+            <DockPanel><TextBlock Text="{Binding LastUpdate}" Style="{StaticResource Value}" /><TextBlock Text="최근 수신" Style="{StaticResource Label}" /></DockPanel>
+          </Border>
+          <Border Style="{StaticResource InfoRow}">
+            <DockPanel><TextBlock Text="{Binding LiftText}" Style="{StaticResource Value}" /><TextBlock Text="현재 지게 각도" Style="{StaticResource Label}" /></DockPanel>
+          </Border>
+          <TextBlock Text="{Binding DataContext.Agv1Notice, RelativeSource={RelativeSource AncestorType=Window}}"
+                     TextWrapping="Wrap" Foreground="{DynamicResource ConsoleBadBrush}">
+            <TextBlock.Style>
+              <Style TargetType="TextBlock">
+                <Style.Triggers>
+                  <Trigger Property="Text" Value="">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                  </Trigger>
+                </Style.Triggers>
+              </Style>
+            </TextBlock.Style>
+          </TextBlock>
+          <TextBlock Text="{Binding DataContext.Agv1RecordNotice, RelativeSource={RelativeSource AncestorType=Window}}"
+                     TextWrapping="Wrap" Margin="0,5,0,0" Style="{StaticResource Label}" />
+          <TextBlock Text="주행 설정은 AGV 1 펌웨어에서 관리합니다." TextWrapping="Wrap"
+                     Margin="0,10,0,0" Style="{StaticResource Label}" />
+        </StackPanel>
+      </ScrollViewer>
+    </Border>
+  </Grid>
+</UserControl>

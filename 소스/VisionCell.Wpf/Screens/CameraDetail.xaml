@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:arm="clr-namespace:VisionCell.Wpf.PalletArm" xmlns:local="clr-namespace:VisionCell.Wpf">
+  <DataTemplate x:Key="SupplyCameraScreen">
+    <Grid Margin="15,10" TextElement.Foreground="{DynamicResource ConsoleInkBrush}">
+      <Grid.RowDefinitions><RowDefinition Height="39"/><RowDefinition/></Grid.RowDefinitions>
+      <DockPanel Margin="0,0,0,6">
+        <Button DockPanel.Dock="Left" Content="←" Width="36" Margin="0,0,12,0" AutomationProperties.Name="뒤로 가기" Command="{Binding BackCommand}"/>
+        <Button DockPanel.Dock="Right" Content="■ 긴급 정지" Command="{Binding EmergencyStopCommand}" Background="#C91820" Foreground="White"
+                Padding="12,2" Visibility="{Binding Supply.Engaged, Converter={StaticResource Visible}}"/>
+        <TextBlock Text="CAM1 · 공급부" Style="{DynamicResource Heading}"/>
+      </DockPanel>
+      <local:SupplyPanel Grid.Row="1" DataContext="{Binding Supply}"/>
+    </Grid>
+  </DataTemplate>
+</ResourceDictionary>

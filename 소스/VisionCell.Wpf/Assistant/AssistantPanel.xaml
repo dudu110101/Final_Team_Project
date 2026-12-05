@@ -1,0 +1,256 @@
+<UserControl x:Class="VisionCell.Wpf.Assistant.AssistantPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:VisionCell.Wpf"
+             Foreground="{DynamicResource ConsoleInkBrush}">
+  <UserControl.Resources>
+    <BooleanToVisibilityConverter x:Key="Show"/>
+    <Style x:Key="AssistantHeading" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Margin" Value="0,8,0,3"/>
+    </Style>
+    <DataTemplate x:Key="AssistantLine">
+      <TextBlock Text="{Binding}" TextWrapping="Wrap" FontSize="12" Margin="0,2,0,0"/>
+    </DataTemplate>
+    <DataTemplate x:Key="AssistantBullet">
+      <TextBlock Text="{Binding StringFormat='· {0}'}" TextWrapping="Wrap" FontSize="12" Margin="0,2,0,0"/>
+    </DataTemplate>
+    <DataTemplate x:Key="AssistantSentence">
+      <DockPanel Margin="0,1,0,3">
+        <Border x:Name="EstimateTag" DockPanel.Dock="Left" Visibility="Collapsed" VerticalAlignment="Top" Margin="0,2,6,0"
+                Padding="4,0,4,1" CornerRadius="3" Background="{DynamicResource ConsoleWarningSurfaceBrush}">
+          <TextBlock Text="추정" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource ConsoleClockBrush}"/>
+        </Border>
+        <TextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="14" LineHeight="21"/>
+      </DockPanel>
+      <DataTemplate.Triggers>
+        <DataTrigger Binding="{Binding IsEstimate}" Value="True">
+          <Setter TargetName="EstimateTag" Property="Visibility" Value="Visible"/>
+        </DataTrigger>
+      </DataTemplate.Triggers>
+    </DataTemplate>
+    <DataTemplate x:Key="AssistantBadge">
+      <Border Background="{DynamicResource ConsoleBandBrush}" CornerRadius="3" Padding="6,2" Margin="0,0,4,4">
+        <TextBlock Text="{Binding}" FontSize="11" Foreground="{DynamicResource ConsoleMutedBrush}"/>
+      </Border>
+    </DataTemplate>
+    <!-- Short rows: muted label on the left, value on the right. -->
+    <DataTemplate x:Key="AssistantFact">
+      <Border Padding="0,5" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource ConsoleGridLineBrush}">
+        <Grid>
+          <Grid.ColumnDefinitions><ColumnDefinition Width="118"/><ColumnDefinition/></Grid.ColumnDefinitions>
+          <TextBlock Text="{Binding Label}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource ConsoleMutedBrush}" Margin="0,1,8,0"/>
+          <TextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" FontSize="13"/>
+        </Grid>
+      </Border>
+    </DataTemplate>
+    <DataTemplate x:Key="AssistantKpi">
+      <Border Background="{DynamicResource ConsoleBandBrush}" CornerRadius="4" Padding="7,4" Margin="0,0,4,4">
+        <StackPanel>
+          <TextBlock Text="{Binding Label}" FontSize="11" Foreground="{DynamicResource ConsoleMutedBrush}"/>
+          <TextBlock x:Name="KpiValue" Text="{Binding Value}" FontSize="17" FontWeight="SemiBold"/>
+        </StackPanel>
+      </Border>
+      <DataTemplate.Triggers>
+        <DataTrigger Binding="{Binding IsBad}" Value="True">
+          <Setter TargetName="KpiValue" Property="Foreground" Value="{DynamicResource ConsoleBadBrush}"/>
+        </DataTrigger>
+        <DataTrigger Binding="{Binding IsWarn}" Value="True">
+          <Setter TargetName="KpiValue" Property="Foreground" Value="{DynamicResource ConsoleClockBrush}"/>
+        </DataTrigger>
+      </DataTemplate.Triggers>
+    </DataTemplate>
+    <DataTemplate x:Key="AssistantEvidence">
+      <Border Background="{DynamicResource ConsoleBandBrush}" CornerRadius="3" Padding="6,4" Margin="0,2">
+        <TextBlock Text="{Binding Caption}" TextWrapping="Wrap" FontSize="11"/>
+      </Border>
+    </DataTemplate>
+    <!-- Chips and the send button look dimmed while the model loads or an answer is being written. -->
+    <Style x:Key="AssistantDimWhenDisabled" TargetType="FrameworkElement">
+      <Style.Triggers>
+        <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45"/></Trigger>
+      </Style.Triggers>
+    </Style>
+    <Style x:Key="AssistantFold" TargetType="Expander">
+      <Setter Property="Foreground" Value="{DynamicResource ConsoleMutedBrush}"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Margin" Value="0,6,0,0"/>
+    </Style>
+    <DataTemplate x:Key="AssistantTurn">
+      <StackPanel Margin="0,0,0,12">
+        <Border HorizontalAlignment="Right" Padding="9,5" CornerRadius="5" Background="{DynamicResource ConsoleBandBrush}" Margin="26,0,0,5">
+          <TextBlock Text="{Binding Question}" TextWrapping="Wrap" FontSize="13"/>
+        </Border>
+        <Border Padding="10,8" CornerRadius="5" BorderThickness="1" BorderBrush="{DynamicResource ConsoleLineBrush}"
+                Background="{DynamicResource ConsolePanelBrush}">
+          <StackPanel>
+            <!-- Progress until the answer completes: stage, elapsed seconds and a moving bar. -->
+            <StackPanel Visibility="{Binding IsWorking, Converter={StaticResource Show}}" Margin="0,0,0,6">
+              <DockPanel>
+                <TextBlock DockPanel.Dock="Right" Text="{Binding ElapsedText}" FontSize="12" Foreground="{DynamicResource ConsoleMutedBrush}"/>
+                <TextBlock Text="{Binding Stage, StringFormat='{}{0}…'}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource ConsoleFocusBrush}"/>
+              </DockPanel>
+              <ProgressBar IsIndeterminate="True" Height="4" Margin="0,4,0,0" BorderThickness="0"
+                           Foreground="{DynamicResource ConsoleFocusBrush}" Background="{DynamicResource ConsoleBandBrush}"/>
+            </StackPanel>
+            <StackPanel Visibility="{Binding HasAnswer, Converter={StaticResource Show}}">
+              <!-- The answer to the question comes first. Only guessing sentences carry the "추정" tag. -->
+              <StackPanel Visibility="{Binding ShowAnswer, Converter={StaticResource Show}}">
+                <TextBlock Text="{Binding AnswerTitle}" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource ConsoleFocusBrush}"/>
+                <ItemsControl ItemsSource="{Binding AnswerSentences}" ItemTemplate="{StaticResource AssistantSentence}" Margin="0,3,0,0"/>
+              </StackPanel>
+              <ItemsControl ItemsSource="{Binding Answer.Report.Kpis}" Visibility="{Binding ShowReportTiles, Converter={StaticResource Show}}"
+                            ItemTemplate="{StaticResource AssistantKpi}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="3"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              </ItemsControl>
+              <WrapPanel Visibility="{Binding Answer.IsReport, Converter={StaticResource Show}}" Margin="0,5,0,3">
+                <Button Content="보고서 크게 보기" Click="OpenReport" Style="{DynamicResource ConsoleButton}" Padding="8,4"
+                        Visibility="{Binding Answer.HasReport, Converter={StaticResource Show}}"/>
+                <Button Content="텍스트 복사" Click="CopyReport" Style="{DynamicResource ConsoleButton}" Padding="8,4"
+                        Visibility="{Binding CanCopy, Converter={StaticResource Show}}" Margin="6,0,0,0"/>
+              </WrapPanel>
+              <TextBlock Text="{Binding Notice}" Visibility="{Binding HasNotice, Converter={StaticResource Show}}" TextWrapping="Wrap"
+                         FontSize="11" Foreground="{DynamicResource ConsoleMutedBrush}" Margin="0,4,0,0"/>
+              <Border Visibility="{Binding ShowPanelChecks, Converter={StaticResource Show}}" Margin="0,8,0,0" Padding="8,6"
+                      CornerRadius="4" Background="{DynamicResource ConsoleHighlightBrush}">
+                <StackPanel>
+                  <TextBlock Text="확인할 점" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource ConsoleFocusBrush}"/>
+                  <ItemsControl ItemsSource="{Binding Answer.Checks}" ItemTemplate="{StaticResource AssistantBullet}"/>
+                  <TextBlock Text="{Binding AiCheck, StringFormat='· AI 제안 · {0}'}" TextWrapping="Wrap" FontSize="12"
+                             Visibility="{Binding HasAiCheck, Converter={StaticResource Show}}" Margin="0,2,0,0"/>
+                </StackPanel>
+              </Border>
+              <!-- Facts, evidence and the query basis stay folded; open them to check the numbers behind the answer. -->
+              <Expander Header="{Binding FactsHeader}" Style="{StaticResource AssistantFold}"
+                        Visibility="{Binding Answer.ShowFactsFold, Converter={StaticResource Show}}">
+                <StackPanel Margin="0,2,0,0">
+                  <TextBlock Text="{Binding Answer.Lead}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,4"/>
+                  <ItemsControl ItemsSource="{Binding Answer.MainFacts}" ItemTemplate="{StaticResource AssistantFact}"/>
+                  <ItemsControl ItemsSource="{Binding Answer.MinorFacts}" ItemTemplate="{StaticResource AssistantFact}"/>
+                </StackPanel>
+              </Expander>
+              <Expander Header="{Binding Answer.EvidenceHeader}" Style="{StaticResource AssistantFold}"
+                        Visibility="{Binding HasEvidence, Converter={StaticResource Show}}">
+                <StackPanel>
+                  <ItemsControl ItemsSource="{Binding Answer.Evidence}" ItemTemplate="{StaticResource AssistantEvidence}"/>
+                  <Button Content="제품 이력 조회" Command="{x:Static local:MainWindow.ProductHistoryCommand}"
+                          Style="{DynamicResource ConsoleButton}" HorizontalAlignment="Left" Margin="0,3,0,0"
+                          Visibility="{Binding Answer.HasArchiveEvidence, Converter={StaticResource Show}}"/>
+                </StackPanel>
+              </Expander>
+              <Expander Header="집계 기준 및 조회 범위" Style="{StaticResource AssistantFold}"
+                        Visibility="{Binding Answer.ShowPanelBasis, Converter={StaticResource Show}}">
+                <StackPanel>
+                  <TextBlock Text="{Binding Answer.Basis}" FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource ConsoleMutedBrush}"/>
+                  <ItemsControl ItemsSource="{Binding Answer.Limits}" ItemTemplate="{StaticResource AssistantBullet}"/>
+                </StackPanel>
+              </Expander>
+              <TextBlock Text="{Binding FooterText}" FontSize="11" Margin="0,5,0,0" TextWrapping="Wrap"
+                         Foreground="{DynamicResource ConsoleMutedBrush}" Visibility="{Binding ShowPanelStatus, Converter={StaticResource Show}}"/>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </DataTemplate>
+  </UserControl.Resources>
+  <Border Background="{DynamicResource ConsolePanelBrush}" BorderBrush="{DynamicResource ConsoleLineBrush}"
+          BorderThickness="1" CornerRadius="5" Padding="10">
+    <Grid>
+      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+      <DockPanel>
+        <Button DockPanel.Dock="Right" Content="닫기" Click="ClosePanel" Padding="8,4" FontSize="12" Style="{DynamicResource ConsoleButton}"/>
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <TextBlock Text="AI 공정 도우미" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center"/>
+          <Border Background="{DynamicResource ConsoleBandBrush}" BorderBrush="{DynamicResource ConsoleLineBrush}"
+                  BorderThickness="1" CornerRadius="3" Padding="5,2" Margin="8,0,0,0">
+            <TextBlock Text="읽기 전용" FontSize="11"/>
+          </Border>
+        </StackPanel>
+      </DockPanel>
+      <!-- Model state: preparing (amber, moving bar), ready (green), answering (blue), off (grey). -->
+      <Border Grid.Row="1" CornerRadius="4" Padding="8,5" Margin="0,8,0,0">
+        <Border.Style>
+          <Style TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource ConsoleBandBrush}"/>
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding IsModelPreparing}" Value="True">
+                <Setter Property="Background" Value="{DynamicResource ConsoleWarningSurfaceBrush}"/>
+              </DataTrigger>
+              <DataTrigger Binding="{Binding IsModelReady}" Value="True">
+                <Setter Property="Background" Value="{DynamicResource ConsoleRunFillBrush}"/>
+              </DataTrigger>
+              <DataTrigger Binding="{Binding IsModelBusy}" Value="True">
+                <Setter Property="Background" Value="{DynamicResource ConsoleHighlightBrush}"/>
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </Border.Style>
+        <StackPanel>
+          <TextBlock Text="{Binding ModelStatus}" FontSize="12" FontWeight="SemiBold">
+            <TextBlock.Style>
+              <Style TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{DynamicResource ConsoleMutedBrush}"/>
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding IsModelPreparing}" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource ConsoleClockBrush}"/>
+                  </DataTrigger>
+                  <DataTrigger Binding="{Binding IsModelReady}" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource ConsoleRunInkBrush}"/>
+                  </DataTrigger>
+                  <DataTrigger Binding="{Binding IsModelBusy}" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource ConsoleFocusBrush}"/>
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </TextBlock.Style>
+          </TextBlock>
+          <ProgressBar IsIndeterminate="True" Height="3" Margin="0,4,0,0" BorderThickness="0"
+                       Foreground="{DynamicResource ConsoleClockBrush}" Background="Transparent"
+                       Visibility="{Binding IsModelPreparing, Converter={StaticResource Show}}"/>
+          <TextBlock Text="{Binding LastServerQuery}" FontSize="12" Margin="0,2,0,0"
+                     Visibility="{Binding ShowServerQuery, Converter={StaticResource Show}}">
+            <TextBlock.Style>
+              <Style TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{DynamicResource ConsoleMutedBrush}"/>
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding LastServerQueryFailed}" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource ConsoleBadBrush}"/>
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </TextBlock.Style>
+          </TextBlock>
+        </StackPanel>
+      </Border>
+      <ItemsControl x:Name="PresetQuestions" Grid.Row="2" Margin="0,8,0,4"
+                    ItemsSource="{Binding Shortcuts}" IsEnabled="{Binding CanSendShortcut}" Style="{StaticResource AssistantDimWhenDisabled}">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="4"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <Button Content="{Binding Label}" ToolTip="{Binding Question}" AutomationProperties.HelpText="{Binding Question}"
+                    Click="Suggested" Style="{DynamicResource ConsoleButton}" FontSize="12" Padding="2,5" Margin="1,1,2,3"/>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <ScrollViewer x:Name="Conversation" Grid.Row="3" ScrollChanged="ConversationChanged"
+                    VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <ItemsControl ItemsSource="{Binding Turns}" ItemTemplate="{StaticResource AssistantTurn}"/>
+      </ScrollViewer>
+      <StackPanel Grid.Row="4" Margin="0,7,0,0">
+        <TextBlock Text="{Binding InputHint}" FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource ConsoleMutedBrush}"
+                   Visibility="{Binding ShowInputHint, Converter={StaticResource Show}}" Margin="0,0,0,4"/>
+        <Grid>
+          <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+          <TextBox x:Name="QuestionInput" AutomationProperties.Name="공정 질문" MaxLength="350" KeyDown="SubmitOnEnter"
+                   Padding="6,4" FontSize="13" VerticalContentAlignment="Center"
+                   Background="{DynamicResource ConsoleControlBrush}" Foreground="{DynamicResource ConsoleInkBrush}"
+                   BorderBrush="{DynamicResource ConsoleLineBrush}" ToolTip="공정 기록과 상태를 질문하세요."/>
+          <Border Grid.Column="1" IsEnabled="{Binding CanSend}" Style="{StaticResource AssistantDimWhenDisabled}" Margin="5,0,0,0">
+            <Button Content="{Binding SendLabel}" Click="SendQuestion" Style="{DynamicResource ConsoleButton}" Padding="9,5" FontSize="12"/>
+          </Border>
+        </Grid>
+      </StackPanel>
+    </Grid>
+  </Border>
+</UserControl>

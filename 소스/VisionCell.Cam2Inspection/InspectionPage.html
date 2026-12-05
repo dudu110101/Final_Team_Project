@@ -1,0 +1,473 @@
+<!doctype html><html lang="ko" data-preview-mirror="true"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>기어 통합 검사</title>
+<style>
+:root{color-scheme:dark;--bg:#111619;--panel:#1a2227;--surface:#232d33;--line:#37454e;--text:#f1f5f5;--muted:#b4c0c7;--pass:#a0e6b7;--fail:#ffb2a7;--hold:#f4d28d;--page-space:clamp(10px,1.35vw,22px);--gap:12px}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;padding:var(--page-space);font:400 15px/1.45 system-ui,"Malgun Gothic",sans-serif;background:var(--bg);color:var(--text)}
+main{max-width:1640px;height:calc(100dvh - 2*var(--page-space));margin:auto;display:grid;grid-template-rows:auto auto minmax(235px,1fr);gap:var(--gap)}
+.top,.top-actions,.panel-head,.photo-actions,.dialog-head{display:flex;align-items:center;gap:10px}
+.top,.panel-head,.dialog-head{justify-content:space-between}
+.top{padding:1px 0 3px}
+.top h1{font-size:clamp(1.25rem,2vw,1.65rem);line-height:1.18;margin:0;letter-spacing:-.035em}
+h2{font-size:.96rem;margin:0}p,dl{margin:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;min-width:0;padding:11px}
+.panel-head{min-height:33px;flex-wrap:wrap}
+.camera-state{display:inline-flex;align-items:center;gap:7px;font-size:.81rem;color:var(--muted)}
+.camera-state::before{content:'';width:7px;height:7px;flex:none;border-radius:50%;background:var(--hold)}
+.camera-state[data-state=ready]::before{background:var(--pass)}
+.camera-state[data-state=offline]::before{background:var(--fail)}
+button,a.button,.settings-summary{font:inherit;font-size:.82rem;font-weight:650;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer;display:inline-block;text-decoration:none;white-space:nowrap}
+button:hover:not(:disabled),a.button:hover,.settings-summary:hover{background:#304049}button:disabled{opacity:.48;cursor:default}
+.primary{background:var(--pass);color:#102019;border-color:transparent}.primary:hover:not(:disabled){background:#c6f3d4}
+:is(button,a,summary):focus-visible{outline:2px solid var(--pass);outline-offset:2px}
+.actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.settings{position:relative;z-index:2}
+.settings-summary{list-style:none}.settings-summary::-webkit-details-marker{display:none}
+.settings[open]>.settings-summary{border-color:#8297a5}
+.camera-picker{margin-bottom:12px}.camera-picker label{display:block;margin-bottom:4px}.camera-picker select{width:100%;margin-bottom:7px;padding:7px;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:6px}
+.settings-panel{position:absolute;right:0;top:calc(100% + 8px);width:min(350px,calc(100vw - 2*var(--page-space)));background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:12px;box-shadow:0 12px 36px #0008}
+.calibration-box{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.calibration-box h2,.calibration-box p{margin-bottom:5px}.calibration-box p{font-size:.8rem;color:var(--muted)}
+.calibration-box .actions{margin-top:8px}
+.workspace{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));min-height:0;gap:var(--gap)}
+.monitor{display:flex;flex-direction:column;gap:8px;min-height:0}
+.media-stage{display:grid;place-items:center;flex:1;min-height:0;min-width:0;border-radius:7px;overflow:hidden;background:#0c1114}
+.video-stage{container-type:size}
+.video-wrap{position:relative;width:min(100%,calc(100cqh*var(--frame-ratio,1.7777778)));aspect-ratio:var(--frame-ratio,1.7777778)}
+img{display:block}#video{width:100%;height:100%}
+.roi-layer{position:absolute;inset:0;touch-action:none;cursor:crosshair}
+.roi-box{position:absolute;border:2px solid #8ee7dc;background:#8ee7dc22;cursor:move}
+.roi-handle{position:absolute;width:14px;height:14px;border:2px solid #102332;background:#8ee7dc;display:block}
+.roi-handle[data-corner=nw]{top:-8px;left:-8px;cursor:nwse-resize}.roi-handle[data-corner=ne]{top:-8px;right:-8px;cursor:nesw-resize}
+.roi-handle[data-corner=sw]{bottom:-8px;left:-8px;cursor:nesw-resize}.roi-handle[data-corner=se]{bottom:-8px;right:-8px;cursor:nwse-resize}
+#notice,#captureWarning{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.82rem}
+#captureWarning{margin-top:7px}
+#notice:empty,#captureWarning:empty{display:none}
+.photo-stage{position:relative}
+.photo-open{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;border-radius:0;background:transparent;cursor:zoom-in}
+.photo-open:hover:not(:disabled){background:transparent}
+.photo-open:focus-visible{outline-offset:-3px}
+.photo-open img{width:100%;height:100%;object-fit:contain}
+.photo-placeholder{padding:14px;text-align:center;font-size:.9rem;color:var(--muted)}
+.monitor-foot{min-height:18px;color:var(--muted);font-size:.78rem;line-height:1.35}
+#autoCapture[data-saved=true]{color:var(--pass)}
+.result-line{display:grid;grid-template-columns:minmax(175px,1.15fr) minmax(0,4fr);gap:9px}
+.result-meta{color:var(--muted);font-size:.78rem;font-variant-numeric:tabular-nums}
+.verdict-meta{display:flex;justify-content:space-between;align-items:baseline;gap:4px 10px;flex-wrap:wrap}
+.verdict{--signal:var(--muted);--wash:#252f35;background:var(--wash);border:1px solid var(--line);border-left:4px solid var(--signal);border-radius:7px;padding:8px 11px;min-width:0}
+.verdict[data-tone=pass]{--signal:var(--pass);--wash:#233931}
+.verdict[data-tone=fail]{--signal:var(--fail);--wash:#432c2b}
+.verdict[data-tone=hold]{--signal:var(--hold);--wash:#3d3425}
+.verdict strong{display:block;margin-top:3px;color:var(--signal);font-size:clamp(1.75rem,3.3vw,2.8rem);line-height:1.02;letter-spacing:-.04em}
+.result-panel[data-mode=gear] .verdict strong,.result-panel[data-mode=qr] .verdict strong{font-size:clamp(1.15rem,2.4vw,1.9rem)}
+.reason-box{display:flex;align-items:baseline;gap:8px;margin-top:8px;padding:6px 9px;background:var(--surface);border-radius:6px}
+.reason-box h3{font-size:.81rem;margin:0;white-space:nowrap}
+.reason-box ul{display:flex;flex-wrap:wrap;gap:2px 22px;margin:0;padding:0 0 0 17px;min-width:0;overflow-wrap:anywhere}
+.reason-box li{font-size:.81rem}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.metric{background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:8px 10px;min-width:0}
+.metric dt,.metric small{display:block;color:var(--muted);font-size:.74rem;font-weight:400}
+.metric dd{margin:1px 0 0;font-weight:750;font-size:clamp(1rem,1.72vw,1.4rem);line-height:1.24;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.metric small{margin-top:2px;line-height:1.24}
+.metric[data-tone=pass] dd{color:var(--pass)}.metric[data-tone=fail] dd,#captureWarning{color:var(--fail)}.metric[data-tone=hold] dd{color:var(--hold)}
+.metric small:empty{display:none}
+dialog{width:max-content;max-width:min(94vw,1440px);background:var(--panel);color:var(--text);padding:12px;border:1px solid var(--line);border-radius:10px}
+dialog::backdrop{background:#040709da}
+.dialog-head{margin-bottom:9px}
+#fullPhoto{max-width:100%;max-height:calc(91dvh - 62px);object-fit:contain;margin:auto}
+@media(max-width:780px){
+  main{height:auto;grid-template-rows:auto auto auto}
+  .result-line,.workspace{grid-template-columns:1fr}
+  .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .media-stage{flex:none;height:clamp(190px,55vw,390px)}
+}
+@media(max-width:460px){.top{align-items:flex-start}.top-actions{max-width:54%;gap:7px}.camera-state{font-size:.73rem}.reason-box{display:block}.reason-box ul{margin-top:3px}}
+
+:root{color-scheme:light dark;font-family:"Malgun Gothic","Segoe UI",sans-serif;
+  --bg:#fff;--panel:#fff;--surface:#eef1f4;--line:#a6afba;--text:#111a25;--muted:#435365;
+  --pass:#13772e;--fail:#c21f37;--hold:#a26200;--focus:#0369cf;--hover:#e3eaf0;
+  --pass-wash:#edf9ed;--fail-wash:#fce5ea;--hold-wash:#f9eed6;--page-space:0px;--gap:5px}
+@media(prefers-color-scheme:dark){
+  :root{--bg:#1b2631;--panel:#1b2631;--surface:#253340;--line:#62717f;--text:#f8fafc;--muted:#d0dae3;
+    --pass:#64e285;--fail:#ff808c;--hold:#ffc14f;--focus:#40aeff;--hover:#2a3846;
+    --pass-wash:#174423;--fail-wash:#572d39;--hold-wash:#493c24}
+}
+body{font-family:inherit}
+main,.workspace{height:100dvh;display:block;max-width:none}
+.workspace .monitor{height:100%;border:0;padding:0;gap:0}
+.panel-head{height:36px;flex:none;padding:3px 8px;background:var(--surface);position:relative;flex-wrap:nowrap}
+#cameraTitle{color:var(--focus);font-size:1.2rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.panel-head .top-actions{gap:5px;max-width:none}
+.panel-head .camera-state{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+.panel-head .settings{position:static}
+.panel-head .settings-panel{z-index:3;right:7px;left:auto;max-height:calc(100dvh - 50px);overflow:auto}
+.media-stage{flex:1 1 0;height:auto;border-radius:4px;background:#181d22}
+.video-stage{margin:5px 7px 7px;position:relative}
+.monitor #editActions:not([hidden]){flex:none;padding:3px 8px}
+.media-notice{position:absolute;inset:0;display:grid;place-content:center;padding:20px;color:#f8fafc;text-align:center;background:#181d22}
+button:hover:not(:disabled),a.button:hover,.settings-summary:hover{background:var(--hover)}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline-color:var(--focus)}
+.primary{background:var(--pass-wash);color:var(--pass);border-color:var(--pass)}
+.verdict{--wash:var(--surface)}
+.verdict[data-tone=pass]{--wash:var(--pass-wash)}
+.verdict[data-tone=fail]{--wash:var(--fail-wash)}
+.verdict[data-tone=hold]{--wash:var(--hold-wash)}
+.photo-placeholder{color:#d0dae3}
+#inspectionDetails{width:min(460px,calc(100vw - 20px));max-height:calc(100dvh - 16px);overflow:auto}
+#inspectionDetails .panel{border-radius:4px;padding:7px}
+#inspectionDetails .result-line{grid-template-columns:1fr;gap:5px}
+#inspectionDetails .photo-stage{height:clamp(105px,30dvh,210px);flex:none}
+#inspectionDetails .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+#inspectionDetails .verdict strong{font-size:1.06rem}
+.monitor-foot{min-height:0}
+.monitor-foot:empty{display:none}
+</style></head><body><main>
+<div class="workspace">
+<section class="panel monitor" aria-labelledby="cameraTitle">
+<div class="panel-head"><h2 id="cameraTitle">외관 검사 판정</h2><div class="top-actions"><span class="camera-state" id="status" role="status">카메라 연결 중</span>
+<details class="settings" id="settings"><summary class="settings-summary">설정</summary>
+<div class="settings-panel">
+<div class="camera-picker" id="cameraPicker" hidden>
+<label for="cameraDevice">검사 카메라</label>
+<select id="cameraDevice" disabled><option value="">카메라 목록 불러오기</option></select>
+<div class="actions"><button id="applyCamera" disabled>카메라 적용</button><button id="refreshCameras" disabled>목록 새로고침</button></div>
+</div>
+<div class="actions"><button id="cameraSettings" disabled>카메라 설정</button><button id="roiSettings" disabled>검사 영역 설정</button><button id="save" disabled>현재 결과 저장</button><a class="button" href="/snapshot.png" download>현재 원본 PNG</a></div>
+<section class="calibration-box" aria-labelledby="calibrationTitle">
+<h2 id="calibrationTitle">4mm 기준품 보정</h2>
+<p>실측 4mm 기준품을 ROI 안에 놓고 보정하세요. 카메라 높이, 초점 또는 촬영 배율이 바뀌면 다시 보정하세요.</p>
+<p id="calibrationState">구멍 4mm 기준 보정 대기</p><p id="calibrationSamples"></p>
+<div class="actions"><button id="calibrate" disabled>현재 기준품으로 보정</button></div>
+</section></div></details><button id="openInspectionDetails">검사 상세</button></div>
+</div><div class="actions" id="editActions" hidden><button id="saveSettings" class="primary">설정 저장</button><button id="cancelSettings">취소</button><button id="clearRoi" hidden>검사 영역 해제</button></div>
+<div class="media-stage video-stage"><div class="video-wrap" id="videoWrap"><img id="video" src="/stream" alt="기어 검사 카메라 영상">
+<div id="roiLayer" class="roi-layer" aria-label="검사 영역 편집" hidden><div id="roiBox" class="roi-box" hidden>
+<i class="roi-handle" data-corner="nw"></i><i class="roi-handle" data-corner="ne"></i><i class="roi-handle" data-corner="sw"></i><i class="roi-handle" data-corner="se"></i></div></div></div>
+<p class="media-notice" id="videoState">카메라 연결 중</p></div>
+<p class="monitor-foot" id="notice" role="status"></p>
+</section>
+</div></main><dialog id="inspectionDetails" aria-labelledby="inspectionDetailsTitle"><div class="dialog-head"><h2 id="inspectionDetailsTitle">외관 검사 상세</h2><button id="closeInspectionDetails">닫기</button></div>
+<section class="panel result-panel" id="resultPanel" aria-labelledby="resultTitle">
+<div class="result-line"><div id="verdictCard" class="verdict">
+<div class="verdict-meta"><h2 id="resultTitle">최근 판정</h2><time id="resultTime" class="result-meta"></time></div>
+<strong id="verdict" aria-live="polite">검사 대기</strong></div>
+<dl class="metrics">
+<div class="metric" id="teethMetric"><dt>톱니</dt><dd><span id="teeth">—</span><small id="teethDetail"></small></dd></div>
+<div class="metric" id="diameterMetric"><dt>구멍 지름</dt><dd><span id="diameter">—</span><small id="diameterDetail"></small></dd></div>
+<div class="metric" id="qrMetric"><dt>QR</dt><dd><span id="qrStatus">—</span><small id="qrDetail"></small></dd></div>
+<div class="metric" id="colorMetric"><dt>유색 이물질</dt><dd><span id="colorStatus">—</span><small id="colorDetail"></small></dd></div>
+</dl></div>
+<div id="reasonBox" class="reason-box" hidden><h3 id="reasonTitle">판정 사유</h3><ul id="reasons"></ul></div>
+<p id="captureWarning" role="alert"></p></section>
+<section class="panel monitor" aria-labelledby="photoTitle">
+<div class="panel-head"><h2 id="photoTitle">최근 검사 사진</h2><div class="photo-actions"><button id="standardPhoto" hidden>일반 검사 사진</button><button id="qrPhoto" hidden>QR 사진</button><button id="zoomPhoto" disabled>확대</button></div></div>
+<div class="media-stage photo-stage"><p class="photo-placeholder" id="photoPlaceholder">첫 검사를 기다리는 중</p>
+<button class="photo-open" id="photoOpen" aria-label="최근 검사 사진 확대" hidden><img id="lastPhoto" alt="최근 검사 표시 사진"></button></div>
+<p id="autoCapture" class="monitor-foot" role="status"></p>
+</section></dialog>
+<dialog id="photoViewer" aria-labelledby="photoViewerTitle"><div class="dialog-head"><h2 id="photoViewerTitle">최근 검사 사진</h2><button id="closePhoto" autofocus>닫기</button></div>
+<img id="fullPhoto" alt="확대한 검사 사진"></dialog><script>
+
+const el=id=>document.getElementById(id);
+const inspectionDetails=el('inspectionDetails');
+el('openInspectionDetails').onclick=()=>inspectionDetails.showModal();
+el('closeInspectionDetails').onclick=()=>inspectionDetails.close();
+
+const labels={REGISTERED:'등록 QR',UNREGISTERED:'미등록 QR',UNREADABLE:'QR 후보 발견 · 해독 실패',NO_QR:'QR 미검출',PENDING:'QR 확인 중',STALE:'최신 QR 확인 대기',ERROR:'QR 처리 실패',MIXED:'여러 QR 확인 필요',NO_GEAR:'다음 제품 대기',FALSE_DETECTION:'오검출 · QR 미검출',ROI_BOUNDARY:'검사 영역 안으로 이동 중',DEFECT:'불량 검출',PASS:'정상 · 검사 항목 통과',COLOR_CHECKING:'유색 이물질 반복 확인 중',HOLE_CHECKING:'구멍 지름 반복 측정 중',QR_CHECKING:'QR 확인 중',REVIEW:'검출 확인 필요',CALIBRATION_REQUIRED:'검사항목 일치 · 지름 보정 대기',GEAR_COUNT_MATCH:'톱니 개수 일치',GEAR_COUNT_MISMATCH:'톱니 개수 불일치',GEAR_UNAVAILABLE:'톱니 검출 불안정'};
+const diameterLabels={PASS:'정상',FAIL:'불량',MEASURING:'반복 측정 중',MISSING:'구멍 없음 · 불량',MISSING_CHECKING:'구멍 없음 확인 중',UNCALIBRATED:'미보정',CALIBRATION_MISMATCH:'재보정 필요',UNAVAILABLE:'측정 확인 필요'};
+let busy=false,connected=false,canSave=false,canCalibrate=false,cameraSettingsAvailable=false;
+let editing=null,frameSize=null,draft=null,drag=null;
+let cameraSelectionAvailable=false;
+let photoId=null,requestedPhotoId=null,loadedPhotoId=null,qrPhotoId=null,colorPhotoId=null;
+const settings=el('settings');
+const photoViewer=el('photoViewer');
+document.addEventListener('pointerdown',event=>{
+  if(settings.open&&!settings.contains(event.target))settings.open=false;
+});
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&settings.open){settings.open=false;settings.querySelector('summary').focus();}
+});
+Object.assign(labels,{BURST_CAPTURING:'자동촬영 중',BURST_PROCESSING:'촬영 사진 판정 중',ROI_CENTER_WAIT:'기어가 검사 영역 중앙으로 이동 중',ROI_REQUIRED:'자동촬영을 시작하려면 검사 영역을 설정하세요.'});
+function controls(){
+  el('cameraPicker').hidden=!cameraSelectionAvailable;
+  el('cameraDevice').disabled=busy||!!editing||el('cameraDevice').options.length<2;
+  el('applyCamera').disabled=busy||!!editing||!el('cameraDevice').value;
+  el('refreshCameras').disabled=busy||!!editing;
+  el('save').disabled=busy||!canSave||!!editing;
+  el('calibrate').disabled=busy||!canCalibrate||!!editing;
+  el('cameraSettings').disabled=busy||!connected||!cameraSettingsAvailable;
+  el('roiSettings').disabled=busy||!connected;
+  el('saveSettings').disabled=busy||!connected;
+  el('cancelSettings').disabled=busy;
+  el('clearRoi').disabled=busy;
+  settings.hidden=!!editing;
+  el('editActions').hidden=!editing;
+  el('clearRoi').hidden=editing!=='roi';
+  el('roiLayer').hidden=editing!=='roi'||!frameSize;
+}
+function drawRoi(){
+  const box=el('roiBox');
+  box.hidden=!draft||!frameSize;
+  if(box.hidden)return;
+  const [x,y,w,h]=draft,[fw,fh]=frameSize;
+  Object.assign(box.style,{left:100*x/fw+'%',top:100*y/fh+'%',width:100*w/fw+'%',height:100*h/fh+'%'});
+}
+function mapRoiHorizontally(rect){
+  if(!rect||document.documentElement.dataset.previewMirror!=='true')return rect;
+  const [x,y,w,h]=rect;
+  return [frameSize[0]-x-w,y,w,h];
+}
+function updateEditing(next,saved){
+  if(next===editing)return;
+  editing=next;drag=null;
+  draft=next==='roi'&&saved&&frameSize&&saved.width===frameSize[0]&&saved.height===frameSize[1]?mapRoiHorizontally([...saved.rect]):null;
+  drawRoi();
+}
+function setText(id,value){const target=el(id);if(target.textContent!==value)target.textContent=value;}
+function metric(name,value='—',detail='',tone='neutral'){
+  const valueId=name==='qr'||name==='color'?name+'Status':name;
+  setText(valueId,value);setText(name+'Detail',detail);el(name+'Metric').dataset.tone=tone;
+}
+const confirmedVerdicts={
+  PASS:['정상','pass'],DEFECT:['불량','fail'],REGISTERED:['QR 확인','pass'],
+  GEAR_COUNT_MATCH:['톱니 기준 일치','pass'],GEAR_COUNT_MISMATCH:['톱니 기준 불일치','fail'],
+};
+const qrHoldReasons={
+  NO_QR:'등록 QR을 찾지 못했습니다.',UNREADABLE:'QR 후보의 내용을 해독하지 못했습니다.',
+  UNREGISTERED:'읽은 QR 번호가 등록 범위 001~015에 없습니다.',MIXED:'서로 다른 QR이 읽혀 제품 번호를 확정할 수 없습니다.',
+};
+function inspectionReasons(capture,gear,qr,color,tone,mode){
+  if(!capture||tone==='pass')return [];
+  if(mode==='all')return capture.failure_reasons||[];
+  const findings=[];
+  if(tone==='hold'&&mode!=='gear'&&qrHoldReasons[qr?.status])findings.push(qrHoldReasons[qr.status]);
+  if(gear?.teeth_comparison==='MISMATCH')findings.push('톱니 '+gear.teeth_count+'개 검출 · 기준 '+gear.expected_teeth+'개');
+  if(gear?.diameter_status==='FAIL')findings.push('중앙 구멍 지름 허용 범위 초과 또는 미달');
+  if(gear?.diameter_status==='MISSING')findings.push('중앙 구멍 없음');
+  if(color?.status==='DEFECT')findings.push('기어 표면의 유색 이물질 검출');
+  if(tone==='hold'){
+    if(gear?.diameter_status==='UNCALIBRATED'||gear?.diameter_status==='CALIBRATION_MISMATCH')findings.push('4mm 기준품으로 길이 보정이 필요합니다.');
+    if(['UNAVAILABLE','REVIEW','MEASURING','MISSING_CHECKING'].includes(gear?.diameter_status))findings.push('중앙 구멍을 확정할 수 있는 측정값이 부족합니다.');
+    if(gear?.teeth_comparison==='UNAVAILABLE')findings.push('톱니 개수를 확인할 수 없습니다.');
+    if(color?.status==='CANDIDATE')findings.push('유색 이물질 후보를 추가로 확인해야 합니다.');
+  }
+  return findings.length?findings:['검사 결과를 확인해야 합니다.'];
+}
+let renderedInspection=null;
+function renderInspection(capture,mode){
+  const key=mode+'|'+(capture?.product_id||capture?.captured_at||'')+'|'+(capture?.status||'');
+  if(key===renderedInspection)return;
+  renderedInspection=key;
+  const {gear,qr,contamination:color}=capture?.measurements||{};
+  const [title,tone]=capture?(confirmedVerdicts[capture.status]||['판정 보류','hold']):['검사 대기','neutral'];
+  setText('verdict',title);el('verdictCard').dataset.tone=tone;
+  el('resultTime').dateTime=capture?.captured_at||'';
+  setText('resultTime',capture?.captured_at?new Date(capture.captured_at).toLocaleTimeString('ko-KR',{timeZone:'Asia/Seoul',hourCycle:'h23'}):'');
+  const reasons=inspectionReasons(capture,gear,qr,color,tone,mode);
+  el('reasonBox').hidden=!reasons.length;
+  setText('reasonTitle',tone==='fail'?'불량 사유':'보류 사유');
+  el('reasons').replaceChildren(...reasons.map(reason=>{const item=document.createElement('li');item.textContent=reason;return item;}));
+
+  const count=gear?.teeth_count;
+  metric('teeth',gear?(count??'미확정')+' / '+gear.expected_teeth:'—',
+    gear?count==null?'개수 확인 실패':gear.teeth_comparison==='MISMATCH'?'개수 불일치':'기준 개수 확인':'',
+    gear?.teeth_comparison==='MISMATCH'||(gear&&mode==='all'&&count==null)?'fail':gear?.teeth_comparison==='MATCH'?'pass':gear?'hold':'neutral');
+  const diameter=gear?.hole_diameter_mm, limits=gear?.diameter_limits_mm;
+  const diameterText=diameter!=null?diameter.toFixed(3)+' mm':gear?diameterLabels[gear.diameter_status]||'미측정':'—';
+  const holeCount=gear?.hole_count;
+  const diameterDetail=gear?[limits?'기준 '+limits.join('~')+' mm':'',holeCount==null?'':'구멍 '+holeCount+'개'].filter(Boolean).join(' · '):'';
+  metric('diameter',diameterText,diameterDetail,gear?.diameter_status==='PASS'?'pass':
+    ['FAIL','MISSING'].includes(gear?.diameter_status)?'fail':gear?'hold':'neutral');
+  const number=capture?.number;
+  const qrText=number!=null?'QR '+String(number).padStart(3,'0'):qr?(labels[qr.status]||'확인 필요'):'—';
+  metric('qr',qrText,number!=null?'등록 번호 확인':'',qr?.status==='REGISTERED'?'pass':qr&&mode==='all'?'fail':qr?'hold':'neutral');
+  const colorText=({CLEAR:'없음',DEFECT:'검출',CANDIDATE:'확인 중',NO_GEAR:'미검출'})[color?.status]||'—';
+  const colorArea=color?.status==='DEFECT'&&color.confirmed_regions?
+    color.confirmed_regions.reduce((area,region)=>area+region.area_px2,0):color?.total_area_px2;
+  metric('color',colorText,colorArea>0?'유색 영역 '+colorArea+' px²':'',
+    color?.status==='CLEAR'?'pass':color?.status==='DEFECT'?'fail':color?'hold':'neutral');
+  if(gear){
+    const c=gear.calibration;
+    setText('calibrationState',c?'적용한 배율 '+c.mm_per_px.toFixed(6)+' mm/px':'구멍 4mm 기준 보정 대기');
+  }
+  if(mode==='all'&&capture?.product_id){
+    const product_id=capture.product_id;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      if(renderedInspection!==key)return;
+      fetch('/inspection/displayed',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({product_id}),keepalive:true}).catch(()=>{});
+    }));
+  }
+}
+function point(event){
+  const bounds=el('roiLayer').getBoundingClientRect(),[w,h]=frameSize;
+  const clamp=(value,max)=>Math.max(0,Math.min(max,Math.round(value)));
+  return [clamp((event.clientX-bounds.left)*w/bounds.width,w),clamp((event.clientY-bounds.top)*h/bounds.height,h)];
+}
+const layer=el('roiLayer');
+layer.onpointerdown=event=>{
+  if(busy||!frameSize||event.button!==0)return;
+  const pos=point(event),corner=event.target.dataset.corner;
+  drag={id:event.pointerId,pos,corner,original:draft&&[...draft],move:event.target===el('roiBox')};
+  if(!corner&&!drag.move)draft=[...pos,0,0];
+  layer.setPointerCapture(event.pointerId);event.preventDefault();drawRoi();
+};
+layer.onpointermove=event=>{
+  if(!drag||drag.id!==event.pointerId)return;
+  const [x,y]=point(event),[sx,sy]=drag.pos,[fw,fh]=frameSize;
+  if(drag.move){
+    const [ox,oy,w,h]=drag.original;
+    draft=[Math.max(0,Math.min(fw-w,ox+x-sx)),Math.max(0,Math.min(fh-h,oy+y-sy)),w,h];
+  }else{
+    let ax=sx,ay=sy;
+    if(drag.corner){const [ox,oy,w,h]=drag.original;ax=drag.corner.includes('w')?ox+w:ox;ay=drag.corner.includes('n')?oy+h:oy;}
+    draft=[Math.min(ax,x),Math.min(ay,y),Math.abs(x-ax),Math.abs(y-ay)];
+  }
+  drawRoi();
+};
+layer.onpointerup=layer.onpointercancel=event=>{if(drag?.id===event.pointerId)drag=null;};
+el('clearRoi').onclick=()=>{draft=null;drawRoi();};
+async function editRequest(section,operation,data={}){
+  if(operation==='start')settings.open=false;
+  busy=true;controls();
+  try{
+    const response=await fetch('/'+section+'/'+operation,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+    const result=await response.json();if(!response.ok)throw Error(result.error);
+    await refreshStatus();
+    el('notice').textContent=operation==='start'?(section==='roi'?'영상에서 드래그하고 사각형의 위치와 모서리를 조절하세요.':'Windows 설정 창에서 적용 후 닫고, 깨끗한 기준품을 놓은 뒤 설정을 저장하세요.'):
+      operation==='cancel'?'설정을 취소했습니다.':section==='roi'?'검사 영역을 저장했습니다.':'카메라 값과 기준 사진을 저장했습니다. 초점이나 촬영 위치가 바뀌었다면 4mm로 다시 보정하세요.';
+  }catch(e){el('notice').textContent=e.message;}
+  finally{busy=false;controls();}
+}
+async function cameraRequest(action,data={}){
+  busy=true;controls();
+  try{
+    const response=await fetch('/camera/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+    const result=await response.json();
+    if(!response.ok)throw Error(result.error);
+    if(action==='devices'){
+      const select=el('cameraDevice');
+      select.replaceChildren(new Option(result.devices.length?'카메라 선택':'연결된 카메라 없음',''));
+      for(const device of result.devices)select.add(new Option(device.name+' ('+device.index+')',device.id));
+      select.value=result.devices.some(device=>device.id===result.selected)?result.selected:'';
+      el('notice').textContent='';
+    }else{
+      settings.open=false;
+      const message=!result.changed?'이미 사용 중인 카메라입니다.':
+        result.settings_transferred?'SC-200 수동 설정을 적용했습니다. 영상 크기가 같으면 저장된 검사 영역을 사용합니다. 구멍 지름 보정 대기 시 4mm 기준품으로 다시 보정하세요.':
+        result.same_device?'카메라를 연결했습니다.':'카메라를 변경했습니다. 새 영상에서 카메라 설정과 검사 영역을 저장한 뒤 4mm로 다시 보정하세요.';
+      el('notice').textContent=message;
+      await refreshStatus();
+    }
+  }catch(e){el('notice').textContent=e.message;}
+  finally{busy=false;controls();}
+}
+settings.addEventListener('toggle',()=>{if(settings.open&&cameraSelectionAvailable&&!busy)cameraRequest('devices');});
+el('cameraDevice').onchange=controls;
+el('refreshCameras').onclick=()=>cameraRequest('devices');
+el('applyCamera').onclick=()=>cameraRequest('select',{id:el('cameraDevice').value});
+el('cameraSettings').onclick=()=>editRequest('camera','start');
+el('roiSettings').onclick=()=>editRequest('roi','start');
+el('saveSettings').onclick=()=>{if(editing)editRequest(editing,'save',editing==='roi'?{rect:mapRoiHorizontally(draft)}:{});};
+el('cancelSettings').onclick=()=>{if(editing)editRequest(editing,'cancel');};
+el('save').onclick=async()=>{settings.open=false;busy=true;controls();try{const response=await fetch('/save',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});const d=await response.json();if(!response.ok)throw Error(d.error||'저장 실패');el('notice').textContent='저장 완료: '+d.folder;}catch(e){el('notice').textContent=e.message;}finally{busy=false;controls();}};
+el('calibrate').onclick=async()=>{settings.open=false;busy=true;controls();try{const response=await fetch('/calibration',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});const d=await response.json();if(!response.ok)throw Error(d.error||'보정 실패');el('notice').textContent='구멍 4mm 기준 보정 완료: '+d.calibration.reference_hole_diameter_mm+'mm / '+d.calibration.reference_hole_diameter_px.toFixed(2)+'px. 이후 제품에는 저장된 배율을 적용합니다.';}catch(e){el('notice').textContent=e.message;}finally{busy=false;controls();}};
+function diagnosticInspection(result,mode){
+  if(!result||result.status==='NO_GEAR')return null;
+  const codes=result.codes?.filter(code=>code.status==='REGISTERED');
+  return {status:result.status,captured_at:result.captured_at,number:codes?.length===1?codes[0].number:null,
+    measurements:mode==='gear'?{gear:result}:{qr:result}};
+}
+function setPhotoControls(){
+  const ready=photoId!==null&&loadedPhotoId===photoId;
+  el('photoOpen').hidden=!ready;
+  el('photoPlaceholder').hidden=ready;
+  el('zoomPhoto').disabled=!ready;
+  el('qrPhoto').hidden=photoId===null||qrPhotoId!==photoId;
+  el('standardPhoto').hidden=photoId===null||colorPhotoId!==photoId;
+}
+const photoPaths={standard:'/last-capture.png',qr:'/last-capture-qr.png',color:'/last-capture-color.png'};
+const photoTitles={standard:'최근 검사 사진',qr:'QR 판독 사진',color:'유색검출 근거 사진'};
+function mainPhotoView(){return photoId!==null&&colorPhotoId===photoId?'color':'standard';}
+function photoUrl(id,view){return photoPaths[view]+'?id='+encodeURIComponent(id);}
+function openPhoto(view=mainPhotoView()){
+  if(photoId===null||(view==='qr'?qrPhotoId!==photoId:loadedPhotoId!==photoId))return;
+  setText('photoViewerTitle',photoTitles[view]);
+  el('fullPhoto').src=photoUrl(photoId,view);
+  photoViewer.showModal();
+}
+el('zoomPhoto').onclick=el('photoOpen').onclick=()=>openPhoto();
+el('standardPhoto').onclick=()=>openPhoto('standard');
+el('qrPhoto').onclick=()=>openPhoto('qr');
+el('closePhoto').onclick=()=>photoViewer.close();
+photoViewer.addEventListener('close',()=>{if(!photoViewer.open)el('fullPhoto').removeAttribute('src');});
+function renderPhoto(inspection,capture,mode){
+  const id=inspection?.product_id||null;
+  const saved=id!==null&&capture?.product_id===id;
+  const primary=el('lastPhoto');
+  if(id!==photoId){
+    photoId=id;
+    requestedPhotoId=loadedPhotoId=qrPhotoId=colorPhotoId=null;
+    primary.onload=primary.onerror=null;
+    primary.removeAttribute('src');
+    if(photoViewer.open)photoViewer.close();
+  }
+  qrPhotoId=saved&&capture.has_qr_photo?id:null;
+  colorPhotoId=saved&&capture.has_color_photo?id:null;
+  if(saved&&requestedPhotoId!==id){
+    requestedPhotoId=id;
+    primary.onerror=()=>{if(photoId===id){requestedPhotoId=null;loadedPhotoId=null;setPhotoControls();}};
+    primary.onload=()=>{if(photoId===id&&requestedPhotoId===id){loadedPhotoId=id;setPhotoControls();}};
+    primary.src=photoUrl(id,mainPhotoView());
+  }
+  setPhotoControls();
+  setText('photoPlaceholder',id!==null?(saved?'사진 불러오는 중':'사진 저장 중'):
+    mode==='all'?'첫 검사를 기다리는 중':'자동검사에서 촬영 사진이 표시됩니다.');
+  setText('autoCapture',saved?'저장 완료':'');
+  el('autoCapture').dataset.saved=String(saved);
+}
+async function refreshStatus(){
+  const response=await fetch('/status',{cache:'no-store'});if(!response.ok)throw Error('상태 확인 실패');
+  const d=await response.json();
+  connected=d.camera_ready;frameSize=d.frame_size;cameraSettingsAvailable=d.camera_settings_available;
+  cameraSelectionAvailable=d.camera_selection_available;
+  if(frameSize?.[0]>0&&frameSize?.[1]>0)el('videoWrap').style.setProperty('--frame-ratio',frameSize[0]/frameSize[1]);
+  updateEditing(d.editing,d.inspection_roi);
+  canSave=connected&&!!d.result&&d.mode!=='all';
+  el('save').hidden=d.mode==='all';
+  canCalibrate=connected&&d.hole_calibration_samples>=5;
+  controls();
+  el('resultPanel').dataset.mode=d.mode;
+  setText('resultTitle',d.mode==='all'?'최근 판정':'진단 결과');
+  renderInspection(d.mode==='all'?d.last_inspection:diagnosticInspection(d.result,d.mode),d.mode);
+  renderPhoto(d.mode==='all'?d.last_inspection:null,d.last_capture,d.mode);
+  setText('captureWarning',d.capture_warning||'');
+  setText('calibrationSamples','보정용 영상 '+Math.min(d.hole_calibration_samples||0,5)+' / 5장');
+  const stage=d.result?.status;
+  const message=editing?(editing==='roi'?'검사 영역 조정 중':'카메라 조정 중'):
+    d.roi_size_mismatch?'영상 크기가 바뀌었습니다. 검사 영역을 다시 설정하세요.':
+    !connected?(d.error||'카메라 연결 중'):
+    ['NO_GEAR','ROI_REQUIRED','ROI_CENTER_WAIT','ROI_BOUNDARY','BURST_CAPTURING','BURST_PROCESSING'].includes(stage)?
+      labels[stage]:'카메라 연결됨';
+  setText('status',message);
+  el('status').dataset.state=!connected?'offline':editing||d.roi_size_mismatch?'attention':'ready';
+  showVideoState(connected, message);
+}
+function showVideoState(ready, message) {
+  const waiting=el('videoState');
+  if(!waiting)return;
+  waiting.hidden=ready;waiting.textContent=message;
+}
+async function refresh(){
+  try { if(!busy)await refreshStatus(); }
+  catch(e){
+    connected=false;canSave=false;canCalibrate=false;controls();
+    const message='검사 프로그램 연결을 확인하세요.';
+    setText('status',message);el('status').dataset.state='offline';showVideoState(false,message);
+  }
+  setTimeout(refresh,350);
+}
+const video=el('video');video.onerror=()=>setTimeout(()=>{video.src='/stream?t='+Date.now();},1500);
+refresh();
+
+</script></body></html>

@@ -1,0 +1,111 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- 작업표·버튼에 쓰는 밝은 표면과 상태색 -->
+  <SolidColorBrush x:Key="PageBrush" Color="#F3F5F6" />
+  <SolidColorBrush x:Key="PanelBrush" Color="#FFFFFF" />
+  <SolidColorBrush x:Key="BarBrush" Color="#E9EDF0" />
+  <SolidColorBrush x:Key="EdgeBrush" Color="#B9C3C9" />
+  <SolidColorBrush x:Key="InkBrush" Color="#202C33" />
+  <SolidColorBrush x:Key="MutedBrush" Color="#485963" />
+  <SolidColorBrush x:Key="AccentBrush" Color="#24536D" />
+  <SolidColorBrush x:Key="SelectedBrush" Color="#DFEBF1" />
+  <SolidColorBrush x:Key="AmberBrush" Color="#805207" />
+  <SolidColorBrush x:Key="GoodBrush" Color="#17643D" />
+  <SolidColorBrush x:Key="BadBrush" Color="#AC302C" />
+  <SolidColorBrush x:Key="GoodSurfaceBrush" Color="#E6F1E9" />
+  <SolidColorBrush x:Key="BadSurfaceBrush" Color="#FBECE9" />
+  <!-- 영상 위 상태 문구는 어두운 영상에 맞춘 명도로 표시합니다. -->
+  <SolidColorBrush x:Key="ImageGoodBrush" Color="#9EE8B2" />
+  <SolidColorBrush x:Key="ImageBadBrush" Color="#FFABA5" />
+  <SolidColorBrush x:Key="ImageTextBrush" Color="#F5F7F8" />
+  <BooleanToVisibilityConverter x:Key="Visible" />
+  <Style TargetType="TextBlock">
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style x:Key="Heading" TargetType="TextBlock">
+    <Setter Property="FontSize" Value="18" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style x:Key="SmallLabel" TargetType="TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style x:Key="Panel" TargetType="Border">
+    <Setter Property="Background" Value="{DynamicResource PanelBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource EdgeBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="0" />
+  </Style>
+  <Style x:Key="Cell" TargetType="TextBlock">
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="FontSize" Value="14" />
+  </Style>
+  <ControlTemplate x:Key="KeyCap" TargetType="ButtonBase">
+    <Border x:Name="Surface" BorderThickness="{TemplateBinding BorderThickness}" BorderBrush="{TemplateBinding BorderBrush}" Background="{TemplateBinding Background}" CornerRadius="2" Padding="{TemplateBinding Padding}">
+      <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" RecognizesAccessKey="True" />
+    </Border>
+    <ControlTemplate.Triggers>
+      <Trigger Property="IsMouseOver" Value="True">
+        <Setter TargetName="Surface" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+      </Trigger>
+      <Trigger Property="IsKeyboardFocused" Value="True">
+        <Setter TargetName="Surface" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+        <Setter TargetName="Surface" Property="BorderThickness" Value="2" />
+      </Trigger>
+      <Trigger Property="IsPressed" Value="True">
+        <Setter TargetName="Surface" Property="Opacity" Value=".8" />
+      </Trigger>
+    </ControlTemplate.Triggers>
+  </ControlTemplate>
+  <Style x:Key="KeyStyle" TargetType="ButtonBase">
+    <Setter Property="Background" Value="{DynamicResource PanelBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+    <Setter Property="BorderBrush" Value="#929FA7" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Padding" Value="13,7" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Template" Value="{StaticResource KeyCap}" />
+    <Style.Triggers>
+      <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="True">
+        <Setter Property="Background" Value="{DynamicResource SelectedBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="FontWeight" Value="Bold" />
+      </DataTrigger>
+    </Style.Triggers>
+  </Style>
+  <Style TargetType="Button" BasedOn="{StaticResource KeyStyle}" />
+  <Style x:Key="MenuToggleStyle" TargetType="ToggleButton" BasedOn="{StaticResource KeyStyle}" />
+  <DataTemplate x:Key="VerdictCell">
+    <TextBlock Text="{Binding Label}" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="SemiBold">
+      <TextBlock.Style>
+        <Style TargetType="TextBlock">
+          <Setter Property="Foreground" Value="{DynamicResource GoodBrush}" />
+          <Style.Triggers>
+            <DataTrigger Binding="{Binding Pass}" Value="False">
+              <Setter Property="Foreground" Value="{DynamicResource BadBrush}" />
+            </DataTrigger>
+          </Style.Triggers>
+        </Style>
+      </TextBlock.Style>
+    </TextBlock>
+  </DataTemplate>
+  <DataTemplate x:Key="VerdictCode">
+    <TextBlock Text="{Binding Code}" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="13" FontWeight="Bold">
+      <TextBlock.Style>
+        <Style TargetType="TextBlock">
+          <Setter Property="Foreground" Value="{DynamicResource GoodBrush}" />
+          <Style.Triggers>
+            <DataTrigger Binding="{Binding Pass}" Value="False">
+              <Setter Property="Foreground" Value="{DynamicResource BadBrush}" />
+            </DataTrigger>
+          </Style.Triggers>
+        </Style>
+      </TextBlock.Style>
+    </TextBlock>
+  </DataTemplate>
+</ResourceDictionary>

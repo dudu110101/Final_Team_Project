@@ -1,0 +1,15 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="VisionCell.InspectionAdmin.InspectionAlertWindow" Title="검사 장비 문제 알림" Width="570" SizeToContent="Height" ResizeMode="NoResize" WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Background="{DynamicResource PageBrush}" Foreground="{DynamicResource InkBrush}" FontFamily="Malgun Gothic" FontSize="14">
+  <Window.Resources><ResourceDictionary><ResourceDictionary.MergedDictionaries><ResourceDictionary Source="pack://application:,,,/VisionCell.InspectionAdmin;component/Theme.xaml"/></ResourceDictionary.MergedDictionaries></ResourceDictionary></Window.Resources><Border BorderBrush="{DynamicResource BadBrush}" BorderThickness="3" Padding="20" Background="{DynamicResource PageBrush}">
+    <StackPanel>
+      <TextBlock Text="{Binding Title}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource BadBrush}" TextWrapping="Wrap"/>
+      <TextBlock Text="{Binding Cause}" Margin="0,13,0,7" TextWrapping="Wrap"/>
+      <TextBlock Text="새 검사는 이미 차단되었습니다. 아래 버튼으로 원인과 해결 순서를 확인하세요." TextWrapping="Wrap" Foreground="{DynamicResource AmberBrush}"/>
+      <TextBlock Text="{Binding Code, StringFormat='진단 코드: {0}'}" FontFamily="Consolas" FontSize="12" Margin="0,12,0,0" Foreground="{DynamicResource MutedBrush}"/>
+      <TextBlock Text="알림을 닫아도 오류는 해제되지 않습니다." FontSize="12" Margin="0,8,0,0" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}"/>
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+        <Button Content="나중에 확인" Click="Dismiss" Padding="14,7" Margin="0,0,8,0"/>
+        <Button Content="문제 확인·해결 열기" Click="OpenProblem" Padding="14,7" BorderBrush="{DynamicResource BadBrush}"/>
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</Window>

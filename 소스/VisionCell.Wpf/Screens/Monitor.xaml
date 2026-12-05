@@ -1,0 +1,501 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:app="clr-namespace:VisionCell.Wpf.Archive" xmlns:m="clr-namespace:VisionCell.Wpf.Models" xmlns:w="clr-namespace:VisionCell.Wpf" xmlns:c="clr-namespace:VisionCell.Wpf.Controls" xmlns:ai="clr-namespace:VisionCell.Wpf.Assistant">
+  <SolidColorBrush x:Key="PageBrush" Color="#FFFFFF" />
+  <SolidColorBrush x:Key="BarBrush" Color="#F1F1F0" />
+  <SolidColorBrush x:Key="AccentBrush" Color="#151515" />
+  <SolidColorBrush x:Key="SelectedBrush" Color="#EEEEED" />
+  <SolidColorBrush x:Key="EdgeBrush" Color="#AFAFAE" />
+  <SolidColorBrush x:Key="MutedBrush" Color="#555554" />
+  <SolidColorBrush x:Key="InkBrush" Color="#151515" />
+  <SolidColorBrush x:Key="GoodBrush" Color="#16771F" />
+  <SolidColorBrush x:Key="BadBrush" Color="#BF151B" />
+  <BooleanToVisibilityConverter x:Key="ShowIfTrue" />
+  <RadialGradientBrush x:Key="GreenLamp" Center=".36,.34" GradientOrigin=".22,.18" RadiusX=".8" RadiusY=".8">
+    <GradientStop Color="#CEF4C3" Offset="0" />
+    <GradientStop Color="#26B626" Offset=".27" />
+    <GradientStop Color="#058609" Offset=".75" />
+    <GradientStop Color="#126414" Offset="1" />
+  </RadialGradientBrush>
+  <Style x:Key="ConsolePanel" TargetType="{x:Type Border}">
+    <Setter Property="BorderBrush" Value="{DynamicResource ConsoleLineBrush}" />
+    <Setter Property="Border.CornerRadius" Value="5" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Background" Value="{DynamicResource ConsolePanelBrush}" />
+    <Setter Property="Border.Padding" Value="4" />
+  </Style>
+  <Style x:Key="SectionLabel" TargetType="{x:Type TextBlock}">
+    <Setter Property="FontSize" Value="17" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Margin" Value="8,0" />
+  </Style>
+  <Style x:Key="ConsoleButton" TargetType="{x:Type ButtonBase}">
+    <Setter Property="Background" Value="{DynamicResource ConsoleControlBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource ConsoleInkBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ConsoleLineBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="FrameworkElement.Cursor" Value="Hand" />
+    <Setter Property="FontWeight" Value="Normal" />
+    <Setter Property="Padding" Value="10,2" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type ButtonBase}">
+          <Border Name="Face" Background="{TemplateBinding Control.Background}" BorderBrush="{TemplateBinding Control.BorderBrush}" BorderThickness="{TemplateBinding Control.BorderThickness}" Padding="{TemplateBinding Control.Padding}" CornerRadius="4">
+            <ContentPresenter HorizontalAlignment="{TemplateBinding Control.HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding Control.VerticalContentAlignment}" RecognizesAccessKey="True" />
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="UIElement.IsMouseOver" Value="True">
+              <Setter TargetName="Face" Value="{DynamicResource ConsoleFocusBrush}" Property="Border.BorderBrush" />
+            </Trigger>
+            <Trigger Property="UIElement.IsKeyboardFocused" Value="True">
+              <Setter TargetName="Face" Value="{DynamicResource ConsoleFocusBrush}" Property="Border.BorderBrush" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+              <Setter TargetName="Face" Property="UIElement.Opacity" Value=".75" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+    <Style.Triggers>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Foreground" Value="{DynamicResource ConsoleMutedBrush}" />
+        <Setter Property="Cursor" Value="Arrow" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+  <Style x:Key="RejectAgvStartButton" TargetType="Button" BasedOn="{StaticResource ConsoleButton}">
+    <Setter Property="Background" Value="{DynamicResource ConsoleRunFillBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource ConsoleRunInkBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ConsoleRunLineBrush}" />
+    <Style.Triggers>
+      <DataTrigger Binding="{Binding DataContext.CanOperateEquipment, RelativeSource={RelativeSource AncestorType=Window}}" Value="False">
+        <Setter Property="IsEnabled" Value="False" />
+        <Setter Property="Opacity" Value="0.55" />
+      </DataTrigger>
+      <DataTrigger Binding="{Binding IsRunning}" Value="True">
+        <Setter Property="IsEnabled" Value="False" />
+        <Setter Property="Opacity" Value="0.55" />
+      </DataTrigger>
+    </Style.Triggers>
+  </Style>
+  <Style x:Key="RejectAgvStopButton" TargetType="Button" BasedOn="{StaticResource ConsoleButton}">
+    <Setter Property="Foreground" Value="{DynamicResource ConsoleBadBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ConsoleBadBrush}" />
+    <Style.Triggers>
+      <DataTrigger Binding="{Binding IsRunning}" Value="False">
+        <Setter Property="IsEnabled" Value="False" />
+        <Setter Property="Opacity" Value="0.55" />
+      </DataTrigger>
+    </Style.Triggers>
+  </Style>
+  <Style x:Key="ThemeOption" TargetType="{x:Type RadioButton}" BasedOn="{StaticResource ConsoleButton}">
+    <Setter Property="Height" Value="29" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Padding" Value="9,1" />
+    <Style.Triggers>
+      <Trigger Property="ToggleButton.IsChecked" Value="True">
+        <Setter Property="Background" Value="{DynamicResource ConsoleSelectedBrush}" />
+        <Setter Property="Foreground" Value="#FFFFFFFF" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ConsoleFocusBrush}" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+  <Style x:Key="PeriodOption" TargetType="{x:Type RadioButton}" BasedOn="{StaticResource ConsoleButton}">
+    <Setter Property="Height" Value="30" />
+    <Setter Property="MinWidth" Value="48" />
+    <Setter Property="Margin" Value="5,0,0,0" />
+    <Style.Triggers>
+      <Trigger Property="ToggleButton.IsChecked" Value="True">
+        <Setter Property="Background" Value="{DynamicResource ConsolePresetBrush}" />
+        <Setter Property="Foreground" Value="#FFFFFFFF" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+  <Style x:Key="ModeTab" TargetType="{x:Type Button}" BasedOn="{StaticResource ConsoleButton}">
+    <Setter Property="Width" Value="99" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="Margin" Value="0,0,3,0" />
+    <Style.Triggers>
+      <DataTrigger Value="True" Binding="{Binding Tag, RelativeSource={RelativeSource Self}}">
+        <Setter Property="Background" Value="{DynamicResource ConsolePanelBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ConsoleFocusBrush}" />
+        <Setter Property="BorderThickness" Value="0,0,0,3" />
+      </DataTrigger>
+    </Style.Triggers>
+  </Style>
+  <Style x:Key="ConsoleAlarm" TargetType="{x:Type Button}" BasedOn="{StaticResource ConsoleButton}">
+    <Style.Triggers>
+      <DataTrigger Value="True" Binding="{Binding HasActiveAlarms}">
+        <Setter Property="Background" Value="#C5222A" />
+        <Setter Property="Foreground" Value="#FFFFFFFF" />
+        <Setter Property="BorderBrush" Value="#AF1F24" />
+      </DataTrigger>
+    </Style.Triggers>
+  </Style>
+  <Style x:Key="ConsoleAdmin" TargetType="{x:Type ToggleButton}" BasedOn="{StaticResource ConsoleButton}">
+    <Style.Triggers>
+      <Trigger Property="ToggleButton.IsChecked" Value="True">
+        <Setter Property="BorderBrush" Value="{DynamicResource ConsoleFocusBrush}" />
+        <Setter Property="Background" Value="{DynamicResource ConsoleBandBrush}" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+  <DataTemplate x:Key="Cam2ConnectionStatus">
+    <StackPanel Orientation="Horizontal" ToolTip="{Binding Detail}">
+      <Ellipse Width="12" Height="12" Margin="0,0,6,0">
+        <Ellipse.Style>
+          <Style TargetType="Ellipse">
+            <Setter Property="Fill" Value="#888888"/>
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding Connection.IsOnline}" Value="True">
+                <Setter Property="Fill" Value="{DynamicResource GreenLamp}"/>
+              </DataTrigger>
+              <DataTrigger Binding="{Binding Connection.IsLost}" Value="True">
+                <Setter Property="Fill" Value="{DynamicResource ConsoleBadBrush}"/>
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </Ellipse.Style>
+      </Ellipse>
+      <TextBlock x:Name="Cam2Status" FontSize="14"
+                 Text="{Binding Connection.Status}"/>
+    </StackPanel>
+  </DataTemplate>
+  <DataTemplate x:Key="CameraCard" DataType="{x:Type m:Camera}">
+    <Button Margin="2,0" Padding="3" Style="{StaticResource ConsoleButton}"
+            Background="{DynamicResource ConsolePanelBrush}" HorizontalContentAlignment="Stretch"
+            VerticalContentAlignment="Stretch" CommandParameter="{Binding}"
+            Command="{Binding DataContext.CameraCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+            ToolTip="카메라 상세 보기"
+            AutomationProperties.Name="{Binding Channel, StringFormat='{}{0} 상세 보기'}">
+      <Grid>
+        <Grid.RowDefinitions><RowDefinition Height="28"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <DockPanel Background="{DynamicResource ConsoleBandBrush}" Margin="0,0,0,3">
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="4,0,6,0">
+            <Ellipse Width="12" Height="12" Margin="0,0,6,0">
+              <Ellipse.Style>
+                <Style TargetType="Ellipse">
+                  <Setter Property="Fill" Value="#888888"/>
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding Text, ElementName=Status}" Value="연결 정상">
+                      <Setter Property="Fill" Value="{StaticResource GreenLamp}"/>
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding Text, ElementName=Status}" Value="재확인 중">
+                      <Setter Property="Fill" Value="#E9AF38"/>
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding Text, ElementName=Status}" Value="연결 끊김">
+                      <Setter Property="Fill" Value="{DynamicResource ConsoleBadBrush}"/>
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </Ellipse.Style>
+            </Ellipse>
+            <TextBlock x:Name="Status" Text="{Binding DataContext.SupplyVideoLabel, RelativeSource={RelativeSource AncestorType=Window}}"
+                       FontSize="14" VerticalAlignment="Center"/>
+          </StackPanel>
+          <TextBlock FontSize="16" Margin="6,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
+            <Run Text="{Binding Channel, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding Name, Mode=OneWay}"/>
+          </TextBlock>
+        </DockPanel>
+        <Grid Grid.Row="1" Background="#252525" ClipToBounds="True">
+          <Image x:Name="Preview" Source="{Binding DataContext.Supply.CurrentFrame, RelativeSource={RelativeSource AncestorType=Window}}"
+                 Stretch="Uniform"/>
+          <TextBlock Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <TextBlock.Style>
+              <Style TargetType="TextBlock">
+                <Setter Property="Text" Value="영상 대기"/>
+                <Setter Property="Visibility" Value="Collapsed"/>
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding Source, ElementName=Preview}" Value="{x:Null}">
+                    <Setter Property="Visibility" Value="Visible"/>
+                  </DataTrigger>
+                  <DataTrigger Binding="{Binding Text, ElementName=Status}" Value="연결 끊김">
+                    <Setter Property="Text" Value="카메라 연결 끊김"/>
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </TextBlock.Style>
+          </TextBlock>
+        </Grid>
+        <Border Grid.Row="2" Background="{DynamicResource ConsoleBandBrush}" Margin="0,3,0,0"
+                MinHeight="38" Padding="8,4" TextElement.Foreground="{DynamicResource ConsoleInkBrush}"
+                TextElement.FontSize="18" TextElement.FontWeight="SemiBold">
+          <Grid>
+            <TextBlock x:Name="Detail" Text="{Binding DataContext.SupplyProcessStatus, RelativeSource={RelativeSource AncestorType=Window}}"
+                       ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" TextWrapping="Wrap"
+                       VerticalAlignment="Center"/>
+            <StackPanel x:Name="FinalResult" Orientation="Horizontal"
+                        Visibility="Collapsed" VerticalAlignment="Center"
+                        DataContext="{Binding DataContext.Cam2, RelativeSource={RelativeSource AncestorType=Window}}"
+                        ToolTip="{Binding FinalVerdictDetail}">
+              <TextBlock Text="최종 판정" VerticalAlignment="Center" Margin="0,0,10,0"/>
+              <Border CornerRadius="4" BorderThickness="1" MinWidth="56" Padding="9,1">
+                <Border.Style>
+                  <Style TargetType="Border">
+                    <Setter Property="Background" Value="#4B5660"/>
+                    <Setter Property="BorderBrush" Value="#8A969F"/>
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding FinalVerdict}" Value="정상">
+                        <Setter Property="Background" Value="#176B2B"/>
+                        <Setter Property="BorderBrush" Value="#53D275"/>
+                      </DataTrigger>
+                      <DataTrigger Binding="{Binding FinalVerdict}" Value="불량">
+                        <Setter Property="Background" Value="#B4232D"/>
+                        <Setter Property="BorderBrush" Value="#FF7C86"/>
+                      </DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </Border.Style>
+                <TextBlock Text="{Binding FinalVerdict}" Foreground="White" FontWeight="Bold"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+              </Border>
+            </StackPanel>
+          </Grid>
+        </Border>
+      </Grid>
+    </Button>
+    <DataTemplate.Triggers>
+      <DataTrigger Binding="{Binding Index}" Value="1">
+        <Setter TargetName="Status" Property="Text" Value="{Binding DataContext.Cam2VideoLabel, RelativeSource={RelativeSource AncestorType=Window}}"/>
+        <Setter TargetName="Preview" Property="Source" Value="{Binding DataContext.Cam2.Preview, RelativeSource={RelativeSource AncestorType=Window}}"/>
+        <Setter TargetName="Detail" Property="Visibility" Value="Collapsed"/>
+        <Setter TargetName="FinalResult" Property="Visibility" Value="Visible"/>
+      </DataTrigger>
+      <DataTrigger Binding="{Binding Index}" Value="2">
+        <Setter TargetName="Status" Property="Text" Value="{Binding DataContext.LoadingVideoLabel, RelativeSource={RelativeSource AncestorType=Window}}"/>
+        <Setter TargetName="Preview" Property="Source" Value="{Binding DataContext.LoadingCameraFeed.Image, RelativeSource={RelativeSource AncestorType=Window}}"/>
+        <Setter TargetName="Detail" Property="Text" Value="{Binding DataContext.LoadingProcessStatus, RelativeSource={RelativeSource AncestorType=Window}}"/>
+      </DataTrigger>
+    </DataTemplate.Triggers>
+  </DataTemplate>
+  <DataTemplate x:Key="RecentVerdictLink">
+    <Button Content="{Binding Verdict}" Command="{x:Static w:MainWindow.Cam2HistoryCommand}"
+            ToolTip="{Binding FailureReason}">
+      <Button.Style>
+        <Style TargetType="Button" BasedOn="{StaticResource ConsoleButton}">
+          <Setter Property="Background" Value="Transparent" />
+          <Setter Property="BorderThickness" Value="0" />
+          <Setter Property="Padding" Value="0" />
+          <Setter Property="Foreground" Value="{DynamicResource ConsoleGoodBrush}" />
+          <Style.Triggers>
+            <DataTrigger Binding="{Binding Verdict}" Value="불량">
+              <Setter Property="Foreground" Value="{DynamicResource ConsoleBadBrush}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Verdict}" Value="대기">
+              <Setter Property="Foreground" Value="{DynamicResource ConsoleMutedBrush}" />
+            </DataTrigger>
+          </Style.Triggers>
+        </Style>
+      </Button.Style>
+    </Button>
+  </DataTemplate>
+  <DataTemplate x:Key="ConsoleOverview">
+    <Grid>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="3.75*" />
+        <ColumnDefinition Width="10" />
+        <ColumnDefinition Width="{Binding AssistantPanel.ColumnWidth, FallbackValue=*}" />
+      </Grid.ColumnDefinitions>
+      <Grid.RowDefinitions>
+        <RowDefinition Height="1.55*" />
+        <RowDefinition Height="Auto" MinHeight="8" />
+        <RowDefinition />
+      </Grid.RowDefinitions>
+      <ItemsControl Margin="-2,0" ItemsSource="{x:Static m:InspectionLine.Cameras}" ItemTemplate="{StaticResource CameraCard}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate><UniformGrid Rows="1" Columns="3"/></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+      </ItemsControl>
+      <Grid Column="2" RowSpan="3" DataContext="{Binding Cam2Statistics}">
+        <Grid.Style>
+          <Style TargetType="Grid">
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding DataContext.AssistantPanel.IsOpen, RelativeSource={RelativeSource AncestorType=Grid}}" Value="True">
+                <Setter Property="Visibility" Value="Collapsed"/>
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </Grid.Style>
+        <Grid.RowDefinitions>
+          <RowDefinition Height=".95*" />
+          <RowDefinition Height="8" />
+          <RowDefinition />
+        </Grid.RowDefinitions>
+        <Border Style="{StaticResource ConsolePanel}">
+          <Grid>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="27" />
+              <RowDefinition Height="1.65*" />
+              <RowDefinition Height="*" />
+              <RowDefinition Height="*" />
+              <RowDefinition Height="22" />
+            </Grid.RowDefinitions>
+            <DockPanel Background="{DynamicResource ConsoleBandBrush}">
+              <Rectangle DockPanel.Dock="Left" Fill="{DynamicResource ConsoleInkBrush}" Width="4" Margin="2,4,0,4" />
+              <TextBlock Text="누적 검사 수량" Style="{StaticResource SectionLabel}" />
+            </DockPanel>
+            <Grid Row="1" Margin="13,4,12,4" MaxHeight="70">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <app:SegmentDisplay AutomationProperties.Name="누적 검사 수량" Text="{Binding Total, StringFormat='{}{0:N0}', TargetNullValue=-}" />
+              <TextBlock Grid.Column="1" Text="개" Margin="9,0,0,0" FontSize="17" />
+            </Grid>
+            <DockPanel Grid.Row="2" Margin="12,1">
+              <TextBlock DockPanel.Dock="Right" FontSize="18" Text="{Binding Good, StringFormat='{}{0:N0}', TargetNullValue=-}" />
+              <TextBlock Text="정상" Foreground="{DynamicResource ConsoleGoodBrush}" FontSize="17" />
+            </DockPanel>
+            <DockPanel Grid.Row="3" Margin="12,1">
+              <TextBlock DockPanel.Dock="Right" FontSize="18" Text="{Binding Bad, StringFormat='{}{0:N0}', TargetNullValue=-}" />
+              <TextBlock Text="불량" Foreground="{DynamicResource ConsoleBadBrush}" FontSize="17" />
+            </DockPanel>
+            <TextBlock Grid.Row="4" Foreground="{DynamicResource ConsoleMutedBrush}" FontSize="12" Margin="12,1" Text="CAM2 최종 판정 기준" />
+          </Grid>
+        </Border>
+        <Border Grid.Row="2" Style="{StaticResource ConsolePanel}">
+          <Grid>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="27" />
+              <RowDefinition />
+            </Grid.RowDefinitions>
+            <DockPanel Background="{DynamicResource ConsoleBandBrush}">
+              <Rectangle DockPanel.Dock="Left" Fill="{DynamicResource ConsoleInkBrush}" Width="4" Margin="2,4,0,4" />
+              <TextBlock Text="판정 비율" Style="{StaticResource SectionLabel}" />
+            </DockPanel>
+            <Grid Row="1" Margin="5,5" MaxHeight="185">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.05*" />
+                <ColumnDefinition />
+              </Grid.ColumnDefinitions>
+              <Grid Margin="2" MaxWidth="162" MaxHeight="162">
+                <c:RingGauge ArcBrush="#F12F3B" Value="{Binding GaugeRejectPercent}">
+                  <FrameworkElement.Style>
+                    <Style TargetType="{x:Type c:RingGauge}">
+                      <Setter Property="c:RingGauge.RemainderBrush" Value="#07A92C" />
+                      <Style.Triggers>
+                        <DataTrigger Value="False" Binding="{Binding HasData}">
+                          <Setter Property="c:RingGauge.RemainderBrush" Value="{DynamicResource ConsoleLineBrush}" />
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </FrameworkElement.Style>
+                </c:RingGauge>
+                <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="18" Text="{Binding YieldPercent, StringFormat='{}{0:F1}%', TargetNullValue=-}" />
+              </Grid>
+              <Grid Column="1" VerticalAlignment="Center" Margin="7,0,3,0">
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="29" />
+                  <RowDefinition Height="29" />
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="12" />
+                  <ColumnDefinition />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Ellipse Width="9" Height="9" Fill="{StaticResource GreenLamp}" />
+                <TextBlock Grid.Column="1" Text="정상" Margin="3,0" />
+                <TextBlock Grid.Column="2" Text="{Binding YieldPercent, StringFormat='{}{0:F1}%', TargetNullValue=-}" />
+                <Ellipse Grid.Row="1" Width="9" Height="9" Fill="#F12F3B" />
+                <TextBlock Grid.Row="1" Grid.Column="1" Text="불량" Margin="3,0" />
+                <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding RejectPercent, StringFormat='{}{0:F1}%', TargetNullValue=-}" />
+              </Grid>
+            </Grid>
+          </Grid>
+        </Border>
+      </Grid>
+      <ai:AssistantPanel Grid.Column="2" Grid.RowSpan="3" DataContext="{Binding AssistantPanel}"
+                         Visibility="{Binding IsOpen, Converter={StaticResource ShowIfTrue}}"/>
+      <Border Grid.Row="1" Margin="0,4" Padding="6,2" Style="{StaticResource ConsolePanel}"
+              Visibility="{Binding AssistantPanel.ShowStrip, Converter={StaticResource ShowIfTrue}}">
+        <DockPanel>
+          <Button DockPanel.Dock="Right" Content="AI 분석 보기" Command="{x:Static w:MainWindow.AssistantIncidentCommand}"
+                  Style="{StaticResource ConsoleButton}" FontSize="12" Padding="7,2"/>
+          <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis" FontSize="13" FontWeight="SemiBold"
+                     Margin="2,0,8,0" Text="{Binding AssistantPanel.StripText}" ToolTip="{Binding AssistantPanel.StripText}"
+                     Foreground="{DynamicResource ConsoleBadBrush}"/>
+        </DockPanel>
+      </Border>
+      <Border Grid.Row="2" Padding="6" Style="{StaticResource ConsolePanel}">
+        <Grid>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="28" />
+            <RowDefinition />
+          </Grid.RowDefinitions>
+          <DockPanel Background="{DynamicResource ConsoleBandBrush}">
+            <Button DockPanel.Dock="Right" Content="제품 이력 조회" Command="{x:Static w:MainWindow.ProductHistoryCommand}" Padding="13,1" Style="{StaticResource ConsoleButton}" />
+            <Rectangle DockPanel.Dock="Left" Fill="{DynamicResource ConsoleInkBrush}" Width="4" Margin="4,4,0,4" />
+            <TextBlock Style="{StaticResource SectionLabel}" Text="실시간 판정 이력" />
+          </DockPanel>
+          <app:InspectionGrid x:Name="InspectionLog" Grid.Row="1" Margin="0,5,0,0" RecentOnly="True" ItemsSource="{Binding Recent, Mode=OneWay}" />
+          <TextBlock Grid.Row="1" Margin="0,29,0,0" Text="실제 검사 결과를 기다리는 중입니다."
+                     HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
+            <TextBlock.Style>
+              <Style TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{DynamicResource ConsoleMutedBrush}" />
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding HasRecentInspections}" Value="True">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </TextBlock.Style>
+          </TextBlock>
+        </Grid>
+      </Border>
+    </Grid>
+  </DataTemplate>
+  <DataTemplate x:Key="MonitorScreen">
+    <Border Background="{DynamicResource ConsoleCanvasBrush}" TextElement.Foreground="{DynamicResource ConsoleInkBrush}">
+      <Grid Margin="13,4,13,10">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="46" />
+          <RowDefinition />
+        </Grid.RowDefinitions>
+        <DockPanel Margin="0,0,0,5">
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+            <Button Content="다음 1개 공급 허가" Command="{Binding GrantSupplyPermitCommand}" Margin="0,0,8,0"
+                    IsEnabled="{Binding CanOperateEquipment}"
+                    Visibility="{Binding Supply.CanGrantPermit, Converter={StaticResource ShowIfTrue}}"
+                    ToolTip="컨베이어가 기어 한 개를 받을 수 있는지 확인한 뒤 누르세요." Style="{StaticResource ConsoleButton}"/>
+            <Button Content="▶   시작" Width="109" Height="32" IsEnabled="{Binding CanOperateEquipment}" Background="{DynamicResource ConsoleRunFillBrush}" Foreground="{DynamicResource ConsoleRunInkBrush}" BorderBrush="{DynamicResource ConsoleRunLineBrush}" CommandParameter="{x:Static m:DriveState.Running}" Style="{StaticResource ConsoleButton}" Command="{Binding SetDriveCommand}" />
+            <Button Content="■   긴급 정지" Width="120" Height="32" Margin="8,0,0,0" Background="#C91820" Foreground="#FFFFFFFF" BorderBrush="#A41319" Command="{Binding EmergencyStopCommand}" Style="{StaticResource ConsoleButton}" />
+          </StackPanel>
+          <DockPanel>
+            <Button DockPanel.Dock="Left" Content="카메라" CommandParameter="{x:Static w:Screen.Monitor}" Style="{StaticResource ModeTab}" Command="{Binding SwitchOverviewCommand}" Tag="{Binding CameraOverview}" />
+            <Button DockPanel.Dock="Left" Content="AGV" CommandParameter="{x:Static w:Screen.Agvs}" Style="{StaticResource ModeTab}" Command="{Binding SwitchOverviewCommand}" Tag="{Binding AgvOverview}" />
+            <Ellipse DockPanel.Dock="Left" Width="14" Height="14" Margin="11,0,7,0">
+              <FrameworkElement.Style>
+                <Style TargetType="{x:Type Ellipse}">
+                  <Setter Property="Fill" Value="{StaticResource GreenLamp}" />
+                  <Style.Triggers>
+                    <DataTrigger Value="False" Binding="{Binding Running}">
+                      <Setter Property="Fill" Value="#888888" />
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </FrameworkElement.Style>
+            </Ellipse>
+            <TextBlock FontSize="17" Text="{Binding LineStatus}" ToolTip="{Binding LineStatusDetail}" TextTrimming="CharacterEllipsis" />
+          </DockPanel>
+        </DockPanel>
+        <ContentControl Grid.Row="1" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Content="{Binding}">
+          <FrameworkElement.Style>
+            <Style TargetType="{x:Type ContentControl}">
+              <Setter Property="ContentTemplate" Value="{StaticResource ConsoleOverview}" />
+              <Style.Triggers>
+                <DataTrigger Value="True" Binding="{Binding AgvOverview}">
+                  <Setter Property="ContentTemplate" Value="{DynamicResource AgvOverviewBody}" />
+                </DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </FrameworkElement.Style>
+        </ContentControl>
+      </Grid>
+    </Border>
+  </DataTemplate>
+</ResourceDictionary>

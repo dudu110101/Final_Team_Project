@@ -1,0 +1,3 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:VisionCell.InspectionAdmin" x:Class="VisionCell.InspectionAdmin.InspectionControlWindow" Title="검사 관리" Width="1160" Height="850" MinWidth="920" MinHeight="650" WindowStartupLocation="CenterOwner" FontFamily="Malgun Gothic" FontSize="13" UseLayoutRounding="True">
+  <local:InspectionControlView x:Name="InspectionView"/>
+</Window>

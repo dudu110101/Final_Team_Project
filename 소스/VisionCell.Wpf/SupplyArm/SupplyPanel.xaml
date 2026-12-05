@@ -1,0 +1,123 @@
+<UserControl x:Class="VisionCell.Wpf.SupplyPanel"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Loaded="PanelLoaded" Unloaded="PanelUnloaded" DataContextChanged="ControllerChanged"
+    Foreground="{DynamicResource ConsoleInkBrush}" Background="{DynamicResource ConsoleCanvasBrush}">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="WhenTrue"/>
+        <Style x:Key="EndpointField" TargetType="Control">
+            <Setter Property="Background" Value="{DynamicResource ConsoleControlBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource ConsoleInkBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource ConsoleLineBrush}"/>
+            <Setter Property="Padding" Value="6,3"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="5,0,12,0"/>
+        </Style>
+    </UserControl.Resources>
+    <Grid x:Name="ConnectionLayout">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition/>
+        </Grid.RowDefinitions>
+        <Border Margin="10,0,10,0" Padding="10,6" CornerRadius="4" BorderThickness="1"
+                BorderBrush="{DynamicResource ConsoleLineBrush}" Background="{DynamicResource ConsolePanelBrush}">
+            <StackPanel>
+                <DockPanel LastChildFill="True">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button x:Name="ConnectAction" Content="장비 연결" Margin="6,0" Padding="12,3"
+                                Click="Connect" IsEnabled="{Binding CanConnect}">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding SessionOpen}" Value="True">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                        <ToggleButton x:Name="SettingsToggle" AutomationProperties.Name="연결 설정" Padding="10,3"
+                                      Style="{DynamicResource MenuToggleStyle}" IsChecked="False">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="연결 설정"/>
+                                <Path Margin="7,0,0,0" VerticalAlignment="Center" Data="M0,0 L4,4 8,0"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}"
+                                      StrokeThickness="1.5" RenderTransformOrigin="0.5,0.5">
+                                    <Path.Style><Style TargetType="Path"><Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsChecked, ElementName=SettingsToggle}" Value="True">
+                                            <Setter Property="RenderTransform"><Setter.Value><RotateTransform Angle="180"/></Setter.Value></Setter>
+                                        </DataTrigger>
+                                    </Style.Triggers></Style></Path.Style>
+                                </Path>
+                            </StackPanel>
+                        </ToggleButton>
+                    </StackPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal"
+                                IsEnabled="{Binding DataContext.CanOperateEquipment, RelativeSource={RelativeSource AncestorType=Window}, FallbackValue=False}"
+                                Visibility="{Binding Status.LineRunning, Converter={StaticResource WhenTrue}, FallbackValue=Collapsed}">
+                        <TextBlock Text="{Binding PermitMessage}" Margin="6,0" FontSize="13"/>
+                        <Button Content="다음 1개 공급 허가" Margin="0,0,8,0" Padding="10,3" Click="Grant" IsEnabled="{Binding CanGrantPermit}"/>
+                    </StackPanel>
+                    <DockPanel>
+                        <Ellipse DockPanel.Dock="Left" Width="8" Height="8" Margin="0,0,8,0">
+                            <Ellipse.Style>
+                                <Style TargetType="Ellipse">
+                                    <Setter Property="Fill" Value="{DynamicResource ConsoleMutedBrush}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding ArmConnection.IsOnline}" Value="True">
+                                            <Setter Property="Fill" Value="{DynamicResource ConsoleGoodBrush}"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding ArmConnection.IsLost}" Value="True">
+                                            <Setter Property="Fill" Value="{DynamicResource ConsoleBadBrush}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Ellipse.Style>
+                        </Ellipse>
+                        <TextBlock Text="{Binding ConnectionLabel}" VerticalAlignment="Center" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                    </DockPanel>
+                </DockPanel>
+                <WrapPanel x:Name="SettingsBody" Margin="0,7,0,0" VerticalAlignment="Center"
+                           Visibility="{Binding IsChecked, ElementName=SettingsToggle, Converter={StaticResource WhenTrue}}">
+                    <StackPanel Orientation="Horizontal" Margin="0,2,0,2" IsEnabled="{Binding CanConnect}">
+                        <TextBlock Text="Pi 주소"/>
+                        <TextBox AutomationProperties.Name="CAM1 Pi 주소" Width="120" Style="{StaticResource EndpointField}"
+                                 IsReadOnly="True" Text="{Binding Host, Mode=OneWay}"/>
+                        <TextBlock Text="제어 포트"/>
+                        <TextBox AutomationProperties.Name="CAM1 제어 포트" Width="62" Style="{StaticResource EndpointField}"
+                                 IsReadOnly="True" Text="{Binding ControlPort, Mode=OneWay}"/>
+                        <TextBlock Text="영상 포트"/>
+                        <TextBox AutomationProperties.Name="CAM1 영상 포트" Width="62" Style="{StaticResource EndpointField}"
+                                 IsReadOnly="True" Text="{Binding CameraPort, Mode=OneWay}"/>
+                        <TextBlock Text="토큰"/>
+                        <PasswordBox x:Name="Token" AutomationProperties.Name="CAM1 연결 토큰" Width="102" Style="{StaticResource EndpointField}"/>
+                    </StackPanel>
+                    <Button Content="연결 해제" Margin="0,2,12,2" Padding="10,4" Click="Disconnect" IsEnabled="{Binding CanDisconnect}"/>
+                    <Button Content="티칭 파일 선택" Margin="0,2,6,2" Padding="10,4" Click="ChooseTeaching" IsEnabled="{Binding CanChooseTeaching}"/>
+                    <TextBlock Text="{Binding TeachingName}" MaxWidth="190" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding TeachingFile}"/>
+                </WrapPanel>
+                <TextBlock Text="{Binding Notice}" Margin="0,5,0,0" TextWrapping="Wrap"
+                           Foreground="{DynamicResource ConsoleBadBrush}" AutomationProperties.LiveSetting="Polite">
+                    <TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers>
+                        <DataTrigger Binding="{Binding Notice}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                    </Style.Triggers></Style></TextBlock.Style>
+                </TextBlock>
+            </StackPanel>
+        </Border>
+        <Grid Grid.Row="1" x:Name="StationHost" IsEnabled="{Binding DataContext.CanOperateEquipment, RelativeSource={RelativeSource AncestorType=Window}, FallbackValue=False}"/>
+        <StackPanel x:Name="PreparationNotice" Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center">
+            <StackPanel.Style>
+                <Style TargetType="StackPanel">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding View}" Value="{x:Null}">
+                            <Setter Property="Visibility" Value="Visible"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </StackPanel.Style>
+            <TextBlock Text="CAM1 설정 불러오기" HorizontalAlignment="Center" FontSize="18" FontWeight="SemiBold"/>
+            <Button Content="다시 불러오기" HorizontalAlignment="Center" Margin="0,8,0,0" Padding="12,4" Click="Reload" IsEnabled="{Binding CanReload}"/>
+        </StackPanel>
+    </Grid>
+</UserControl>
