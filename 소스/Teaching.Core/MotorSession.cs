@@ -45,7 +45,7 @@ public sealed partial class MotorSession : IAsyncDisposable
                 if (link.Stop is not null || link.Disconnecting || link.RecoveryError is not null || link.Jog?.End is not null)
                     return new(MotorMode.Stopping, positionUs, fresh, false, false, false, canStop, "정지 및 최신 출력 확인 중");
                 if (!link.Configured)
-                    return new(MotorMode.Connecting, positionUs, fresh, false, false, false, canStop, "중계·Mega 연결 및 설정 확인 중");
+                    return new(MotorMode.Connecting, positionUs, fresh, false, false, false, canStop, "중계·우노 연결 및 설정 확인 중");
                 if (link.Jog is { } jog)
                 {
                     if (jog.Acknowledged && jog.Result is null)
@@ -173,7 +173,7 @@ public sealed partial class MotorSession : IAsyncDisposable
             {
                 failure = link.Failure ?? ex as TeachingException ??
                     (ex is TimeoutException
-                        ? new("TIMEOUT", "연결 응답 시간이 지났습니다. Pi와 Mega의 전원, 포트와 USB 연결을 확인하세요.", ex)
+                        ? new("TIMEOUT", "연결 응답 시간이 지났습니다. Pi와 우노의 전원, 포트와 USB 연결을 확인하세요.", ex)
                         : new("LINK", "모터에 연결할 수 없습니다. Pi 주소와 제어 포트, 네트워크 연결을 확인하세요.", ex));
                 if (ReferenceEquals(current, link)) CloseLocked(link, failure);
             }
@@ -503,7 +503,7 @@ public sealed partial class MotorSession : IAsyncDisposable
     }
 
     private static TeachingException StaleState() =>
-        new("STALE", "모터 상태가 오래되었습니다. Mega와 Pi 연결을 확인하세요.");
+        new("STALE", "모터 상태가 오래되었습니다. 우노와 Pi 연결을 확인하세요.");
     private static TeachingException Busy() => new("BUSY", "현재 동작 또는 상태 확인이 끝난 뒤 다시 조절하세요.");
     private static bool ValidToken(string? token) => token is { Length: >= 16 and <= 64 }
         && token.All(c => char.IsAsciiLetterOrDigit(c) || c is '_' or '-');

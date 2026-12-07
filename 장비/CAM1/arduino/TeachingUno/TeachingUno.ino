@@ -12,7 +12,7 @@ constexpr uint8_t kReceiveBudget = 64;
 static_assert(teaching::kMinimumPulse == MIN_PULSE_WIDTH && teaching::kMaximumPulse == MAX_PULSE_WIDTH,
               "Firmware pulse limits must match the Servo library's default attach range");
 
-class MegaPlatform final : public teaching::Platform {
+class UnoPlatform final : public teaching::Platform {
 public:
     bool gearDetected() override { return digitalRead(kIrSensorPin) == LOW; }
     void cylinderOutput(int8_t direction) override {
@@ -58,7 +58,7 @@ private:
     teaching::ReplyBuffer output_;
 };
 
-MegaPlatform platform;
+UnoPlatform platform;
 teaching::Controller firmware(platform);
 
 } // namespace

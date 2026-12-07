@@ -82,7 +82,7 @@ public sealed partial class MotorSession
         catch (Exception ex) when (ex is SocketException or IOException or OperationCanceledException or ObjectDisposedException)
         {
             lock (gate)
-                CloseLocked(link, new("LINK", "모터 상태를 받지 못했습니다. Pi 연결과 Mega의 USB를 확인하세요.", ex));
+                CloseLocked(link, new("LINK", "모터 상태를 받지 못했습니다. Pi 연결과 우노의 USB를 확인하세요.", ex));
         }
     }
 
@@ -106,7 +106,7 @@ public sealed partial class MotorSession
             {
                 "AUTH" => new TeachingException("AUTH", "인증에 실패했습니다. 앱과 Pi에 같은 연결 토큰을 설정하세요."),
                 "BUSY" => new TeachingException("REMOTE_BUSY", "다른 앱이 모터를 제어하고 있습니다. 해당 앱에서 먼저 연결을 끊으세요."),
-                "SERIAL" => new TeachingException("SERIAL", "Pi가 Mega의 USB 시리얼에 연결할 수 없습니다. 케이블과 장치 경로를 확인하세요."),
+                "SERIAL" => new TeachingException("SERIAL", "Pi가 우노의 USB 시리얼에 연결할 수 없습니다. 케이블과 장치 경로를 확인하세요."),
                 "VERSION" => VersionMismatch(),
                 _ => null,
             };
@@ -122,7 +122,7 @@ public sealed partial class MotorSession
             }
             AddLog("수신", 0, "BOOT");
             if (link.Ready.Task.IsCompletedSuccessfully)
-                CloseLocked(link, new("BOOT", "Mega가 재시작했습니다. 실제 자세와 출력을 확인한 뒤 다시 연결하세요."));
+                CloseLocked(link, new("BOOT", "우노가 재시작했습니다. 실제 자세와 출력을 확인한 뒤 다시 연결하세요."));
             return;
         }
         if (fields is ["READY", var version, var session]
@@ -145,7 +145,7 @@ public sealed partial class MotorSession
             return;
         if (fields is ["LOST", _, "WATCHDOG"])
         {
-            CloseLocked(link, new("WATCHDOG", "Mega의 통신 감시가 이동을 멈췄습니다. 연결과 실제 자세를 확인하세요."));
+            CloseLocked(link, new("WATCHDOG", "우노의 통신 감시가 이동을 멈췄습니다. 연결과 실제 자세를 확인하세요."));
             return;
         }
         if (!TryNumber(fields[2], int.MaxValue, out var id) || id == 0) return;
@@ -218,14 +218,14 @@ public sealed partial class MotorSession
         if (pending.Phase != ReplyPhase.Ack || Expired(pending)) return;
         var message = code switch
         {
-            "INVALID" => "Mega가 명령 형식을 거절했습니다. 펄스 폭과 이동 시간을 확인하세요.",
-            "LIMIT" => "Mega의 펄스 제한과 맞지 않습니다. 현재 출력과 관절 제한을 확인하세요.",
-            "BUSY" => "Mega에서 다른 출력이 진행 중입니다. 상태가 갱신된 뒤 다시 시도하세요.",
-            "OFF" => "Mega의 출력이 비활성입니다. 실제 자세를 확인하고 초기 자세를 눌러 활성화하세요.",
-            "CONFIG" => "Mega의 관절 설정이 준비되지 않았습니다. 연결 설정을 확인하세요.",
-            "DUP" => "Mega가 이미 지난 명령 번호를 받았습니다. 장비 상태를 확인하고 다시 연결하세요.",
-            "SESSION" => "Mega의 연결 세션이 바뀌었습니다. 장비 상태를 확인하고 다시 연결하세요.",
-            "HALTED" => "Mega가 정지 상태입니다. 출력과 작업대를 확인한 뒤 복구를 누르세요.",
+            "INVALID" => "우노가 명령 형식을 거절했습니다. 펄스 폭과 이동 시간을 확인하세요.",
+            "LIMIT" => "우노의 펄스 제한과 맞지 않습니다. 현재 출력과 관절 제한을 확인하세요.",
+            "BUSY" => "우노에서 다른 출력이 진행 중입니다. 상태가 갱신된 뒤 다시 시도하세요.",
+            "OFF" => "우노의 출력이 비활성입니다. 실제 자세를 확인하고 초기 자세를 눌러 활성화하세요.",
+            "CONFIG" => "우노의 관절 설정이 준비되지 않았습니다. 연결 설정을 확인하세요.",
+            "DUP" => "우노가 이미 지난 명령 번호를 받았습니다. 장비 상태를 확인하고 다시 연결하세요.",
+            "SESSION" => "우노의 연결 세션이 바뀌었습니다. 장비 상태를 확인하고 다시 연결하세요.",
+            "HALTED" => "우노가 정지 상태입니다. 출력과 작업대를 확인한 뒤 복구를 누르세요.",
             "JOG" => "조그 명령이 현재 조그와 일치하지 않습니다. 최신 상태를 확인하세요.",
             _ => null,
         };
@@ -372,7 +372,7 @@ public sealed partial class MotorSession
 
     private static TeachingException Interrupted() => new("STOPPED", "이동을 중단했습니다. 현재 명령 펄스를 확인하세요.");
     private static TeachingException VersionMismatch() => new("VERSION",
-        "통신 버전이 다릅니다. Windows 앱, Pi 중계와 Mega 펌웨어를 모두 버전 2로 맞추세요.");
+        "통신 버전이 다릅니다. Windows 앱, Pi 중계와 우노 펌웨어를 모두 버전 2로 맞추세요.");
     private static bool Match(string input, int expected) => TryNumber(input, int.MaxValue, out var value) && value == expected;
 
     private static bool ParseAppliedMs(string input, out int appliedMs)

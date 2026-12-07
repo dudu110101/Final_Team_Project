@@ -24,8 +24,8 @@ internal static class AssistantShortcuts
         bool Has(params string[] words) => words.Any(q.Contains);
         foreach (var item in All)
             if (q == item.Label.Replace(" ", "") || q == item.Question.Replace(" ", "")) return item.Topic;
-        if (Has("보고서", "작업보고") && !Has("cam", "agv", "공급", "검사", "적재", "오류", "정지", "연결", "서버", "원인", "불량", "이력", "추적"))
-            return AssistantTopic.Today;
+        // There is one daily report. Any report request opens it, whatever station or topic is named with it.
+        if (Has("보고서", "작업보고", "작업일보", "일일보고")) return AssistantTopic.Today;
         if (Has("보고서", "작업보고", "이력", "기록", "불량률", "정상률", "비율", "재시도", "유형", "종류", "집기", "추적"))
             return null;
         bool supply = Has("공급", "cam1"), inspection = Has("검사", "cam2"), loading = Has("적재", "팔레트", "cam3");
@@ -35,7 +35,8 @@ internal static class AssistantShortcuts
         bool general = !supply && !inspection && !loading &&
             !Has("agv", "서버", "카메라", "장비", "설비", "연결", "오늘", "금일", "정지", "멈", "오류", "에러", "경보", "고장", "원인", "이유", "왜");
         if (general && Has("전체", "전반", "공정", "라인", "지금", "현재") &&
-            Has("현황", "상황", "상태", "어때", "어떻게돌아")) return AssistantTopic.Overview;
+            Has("현황", "상황", "상태", "어때", "어떻게돌아", "괜찮", "잘돌아", "돌아가", "이상없", "별일", "별문제"))
+            return AssistantTopic.Overview;
         if (!supply && !inspection && !loading && !Has("agv", "서버", "오늘", "금일"))
         {
             if (Has("정지", "멈", "중단") && Has("왜", "이유", "원인", "사유")) return AssistantTopic.Stop;

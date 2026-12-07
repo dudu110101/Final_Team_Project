@@ -148,13 +148,16 @@ internal sealed class AssistantTurn(string question, AssistantQuestion? parsedQu
     // The answer to the question comes first: the AI sentences, or the code summary when the AI gave none.
     public string AnswerText => HasExplanation ? Explanation : IsDone ? Answer?.Lead ?? "" : "";
     public bool ShowAnswer => AnswerText.Length > 0;
-    public string AnswerTitle => Answer?.IsServerSummary == true ? Answer.Title :
+    public string AnswerTitle => Answer is { IsServerSummary: true } or { HasReport: true } ? Answer.Title :
         IsWorking ? "AI 답변 · 작성 중…" : HasExplanation ? "AI 답변" : "기록 요약";
     public AnswerSentence[] AnswerSentences => AnswerSentence.Split(AnswerText);
     public string FactsHeader => $"확인된 사실 {Answer?.Facts.Length ?? 0}개";
     // Bottom line: completion time and the query basis (server connection, time range).
-    public bool ShowReportTiles => Answer is { HasReport: true, IsServerSummary: false };
-    public bool ShowModelSummary => Answer is { IsServerSummary: false };
+    // The daily report shows the same five numbers in the panel and in its window.
+    public bool ShowReportTiles => Answer is { HasReport: true };
+    // The report window shows the AI summary only when the model actually wrote one.
+    public bool ShowReportSummary => HasExplanation || HasAiCheck;
+    public bool ShowReportStatus => !IsWorking && Status != "완료";
     public string FooterText => Status != "완료" || Answer is null ? StatusLine :
         Answer.IsServerSummary && Answer.BadgeList.Length > 1 ? Answer.BadgeList[1] : $"조회 {Answer.AsOf.ToLocalTime():HH:mm:ss}";
     public string Explanation { get; private set; } = "";

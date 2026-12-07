@@ -272,17 +272,30 @@ internal static class AssistantFacts
         var server = Includes(devices, AssistantDevice.Server) ? data.ServerDetails ?? [] : [];
         var ng = rows.Where(row => row.Result == "NG").ToArray();
         var facts = new List<AssistantFact>();
+        string? headline = null;
         if (rows.Length > 0)
         {
             facts.Add(new("CAM2 최종 불량", $"{ng.Length}건"));
             if (ng.Length > 0)
-                facts.Add(new("CAM2 불량 유형", $"외관 DEFECT {ng.Count(row => row.Appearance == "DEFECT")}건 · " +
-                    $"QR 이상 {ng.Count(row => row.Qr is "NO_QR" or "UNREADABLE" or "UNREGISTERED" or "MIXED")}건 · " +
-                    $"높이 불량·미확인 {ng.Count(row => row.Height is "DEFECT" or "FAIL" or "THIN" or "THICK" or "OUT" or "UNSURE")}건"));
+            {
+                int unsure = ng.Count(row => row.Height == "UNSURE");
+                RankTypes("CAM2 불량 유형", ng.Length, [
+                    ("높이 불량", ng.Count(row => row.Height is "DEFECT" or "FAIL" or "THIN" or "THICK" or "OUT")),
+                    ("외관 불량", ng.Count(row => row.Appearance == "DEFECT")),
+                    ("QR 이상", ng.Count(row => row.Qr is "NO_QR" or "UNREADABLE" or "UNREGISTERED" or "MIXED"))
+                ], unsure > 0 ? $" · 높이 판정 미확인 {unsure}건" : "");
+            }
         }
-        if (archive.Length > 0)
-            facts.Add(new("PC 검사 이력", $"외관 불량 기록 {archive.Count(row => row.AppearanceFailed && row.Result == "불량")}건 · " +
-                $"높이 불량 기록 {archive.Count(row => row.HeightFailed && row.Result == "불량")}건"));
+        // The PC inspection history repeats the same inspections; it is used only when no CAM2 result record is available.
+        if (archive.Length > 0 && rows.Length == 0)
+        {
+            var failed = archive.Where(row => row.Result == "불량").ToArray();
+            if (failed.Length > 0)
+                RankTypes("PC 검사 이력 불량 유형", failed.Length, [
+                    ("높이 불량", failed.Count(row => row.HeightFailed)), ("외관 불량", failed.Count(row => row.AppearanceFailed))
+                ], "");
+            else facts.Add(new("PC 검사 이력", "오늘 불량 기록 0건"));
+        }
         if (server.Length > 0)
             facts.Add(new("V5 불량 검사 상세", $"조회된 검사 {server.Length}건 · 실패·불량 코드 측정 항목 {server.Sum(row => row.FailedMeasurements)}건"));
         var limits = new List<string> { "한 검사에 여러 유형이 기록될 수 있습니다. V5 검사 상세와 CAM2 유형 수량은 각각 표시합니다." };
@@ -301,7 +314,21 @@ internal static class AssistantFacts
             row.ItemCodes.Length > 0 ? "측정 항목 코드 " + string.Join(", ", row.ItemCodes) : "실패·불량 측정 코드 미확인"));
         return new(range, true, facts.ToArray(), Recent(ng.Length > 0 ? ng : rows, 5).Concat(archive.Take(2).Select(ArchiveEvidence))
                 .Concat(serverEvidence).Concat(uncertainEvidence).ToArray(),
-            limits.ToArray(), []);
+            limits.ToArray(), [], headline);
+
+        // Each type is counted by the code, so "which defect is most common" is answered without the model.
+        void RankTypes(string label, int total, (string Name, int Count)[] types, string extra)
+        {
+            facts.Add(new(label, string.Join(" · ", types.Select(type => $"{type.Name} {type.Count}건")) + extra));
+            int top = types.Max(type => type.Count);
+            var leaders = types.Where(type => type.Count == top).Select(type => type.Name).ToArray();
+            var others = types.Where(type => type.Count != top).Select(type => $"{type.Name} {type.Count}건").ToArray();
+            string leader = leaders.Length > 1 ? $"{string.Join("·", leaders)} 각 {top}건" : $"{leaders[0]} {top}건";
+            headline = top == 0 ? $"불량 {total}건 · 유형이 기록되지 않았습니다"
+                : leaders.Length > 1 ? $"가장 많은 불량 · {leader}으로 같습니다"
+                : $"가장 많은 불량 · {leader}" + (others.Length > 0 ? $" (그다음 {string.Join(", ", others)})" : "");
+            if (top > 0) facts.Insert(0, new("가장 많은 불량 유형", leader));
+        }
     }
 
     internal static AssistantSection Connections(AssistantSnapshot data, AssistantDevice[]? devices, bool today = false)
@@ -343,8 +370,8 @@ internal static class AssistantFacts
     internal static AssistantReport Report(AssistantSnapshot data, AssistantDevice[]? devices)
     {
         var today = InRange(data, data.Today, devices);
-        string Count(int value, bool read) => value > 0 ? value.ToString(CultureInfo.InvariantCulture) :
-            read ? "0" : "—";
+        string Count(int value, bool read, string unit = "개") => value > 0 || read
+            ? value.ToString(CultureInfo.InvariantCulture) + unit : "—";
         var kpis = new List<AssistantKpi>();
         var processes = new List<AssistantProcessRow>();
 
@@ -355,8 +382,8 @@ internal static class AssistantFacts
             int done = supply.Count(row => row.Result == "COMPLETED");
             int aborted = supply.Length - done;
             kpis.Add(new("공급", Count(done, read)));
-            processes.Add(new("공급부", read ? $"완료 {done}" : AssistantLabels.Unavailable,
-                aborted > 0 ? $"중단 {aborted}" : "—", Issues(today, AssistantDevice.Cam1)));
+            processes.Add(new("공급부", read ? $"완료 {done}개" : AssistantLabels.Unavailable,
+                aborted > 0 ? $"중단 {aborted}건" : "—", Issues(today, AssistantDevice.Cam1)));
         }
         if (Includes(devices, AssistantDevice.Cam2))
         {
@@ -366,10 +393,10 @@ internal static class AssistantFacts
                 : archive.Select(row => row.Result).ToArray();
             bool read = verdicts.Length > 0 || data.JournalRead(AssistantDevice.Cam2) || data.ArchiveRead;
             int ok = verdicts.Count(result => result == "정상"), ng = verdicts.Count(result => result == "불량");
-            kpis.Add(new("검사", Count(verdicts.Length, read)));
+            kpis.Add(new("검사", Count(verdicts.Length, read), "", read ? $"정상 {ok} · 불량 {ng}" : ""));
             kpis.Add(new("불량률", ok + ng == 0 ? "—" :
                 (ng * 100d / (ok + ng)).ToString("0.#", CultureInfo.InvariantCulture) + "%", ng > 0 ? "bad" : ""));
-            processes.Add(new("검사부", read ? $"정상 {ok} · 불량 {ng}" : AssistantLabels.Unavailable, "—",
+            processes.Add(new("검사부", read ? $"정상 {ok}개 · 불량 {ng}개" : AssistantLabels.Unavailable, "—",
                 Issues(today, AssistantDevice.Cam2)));
         }
         if (Includes(devices, AssistantDevice.Cam3))
@@ -382,21 +409,21 @@ internal static class AssistantFacts
             int placeFailed = cam3.Count(row => row.Kind == "PLACEMENT_INSPECTED" && row.Result == "FAILED");
             kpis.Add(new("적재 확인", Count(verified, read)));
             var failures = new List<string>();
-            if (pickupFailed > 0) failures.Add($"집기 실패 {pickupFailed}");
-            if (retry > 0) failures.Add($"재시도 {retry}");
-            if (placeFailed > 0) failures.Add($"적재 미확인 {placeFailed}");
-            processes.Add(new("적재부", read ? $"확인 {verified}" : AssistantLabels.Unavailable,
+            if (pickupFailed > 0) failures.Add($"집기 실패 {pickupFailed}건");
+            if (retry > 0) failures.Add($"재시도 {retry}건");
+            if (placeFailed > 0) failures.Add($"적재 미확인 {placeFailed}건");
+            processes.Add(new("적재부", read ? $"적재 확인 {verified}개" : AssistantLabels.Unavailable,
                 failures.Count > 0 ? string.Join(" · ", failures) : "—", Issues(today, AssistantDevice.Cam3)));
         }
         if (devices?.Contains(AssistantDevice.Agv2) == true || today.Any(row => row.Device == AssistantDevice.Agv2))
         {
             int completed = today.Count(row => row.Kind == "completed");
-            processes.Add(new("AGV2", $"복귀 {completed}", "—", Issues(today, AssistantDevice.Agv2)));
+            processes.Add(new("AGV2", $"복귀 {completed}회", "—", Issues(today, AssistantDevice.Agv2)));
         }
 
         var incidents = today.Where(row => row.IsIncident).ToArray();
         bool incidentRead = incidents.Length > 0 || IncidentRead(data, devices);
-        kpis.Add(new("정지·오류", Count(incidents.Length, incidentRead), incidents.Length > 0 ? "warn" : ""));
+        kpis.Add(new("정지·오류", Count(incidents.Length, incidentRead, "건"), incidents.Length > 0 ? "warn" : ""));
         var timeline = incidents.TakeLast(12).Select(row => new AssistantTimelineRow(
             row.OccurredAt!.Value.ToLocalTime().ToString("HH:mm", CultureInfo.InvariantCulture),
             AssistantLabels.Device(row.Device), AssistantRecordText.Describe(row))).ToArray();
@@ -406,9 +433,9 @@ internal static class AssistantFacts
         int appearance = ng2.Count(row => row.Appearance == "DEFECT");
         int qr = ng2.Count(row => row.Qr is "NO_QR" or "UNREADABLE" or "UNREGISTERED" or "MIXED");
         int height = ng2.Count(row => row.Height is "DEFECT" or "FAIL" or "THIN" or "THICK" or "OUT" or "UNSURE");
-        if (appearance > 0) types.Add($"외관 {appearance}");
-        if (qr > 0) types.Add($"QR {qr}");
-        if (height > 0) types.Add($"높이 {height}");
+        if (appearance > 0) types.Add($"외관 불량 {appearance}개");
+        if (qr > 0) types.Add($"QR 불량 {qr}개");
+        if (height > 0) types.Add($"높이 불량 {height}개");
 
         var badges = new List<string> { data.SourceLabel };
         int samples = data.Archive.Count(row => row.Time >= data.Today && IsSample(row.Key));
@@ -422,7 +449,7 @@ internal static class AssistantFacts
             if (mine.Length == 0) return "—";
             int links = mine.Count(row => row.IsConnection);
             int other = mine.Length - links;
-            return string.Join(" · ", new[] { links > 0 ? $"연결 {links}" : "", other > 0 ? $"오류 {other}" : "" }.Where(text => text.Length > 0));
+            return string.Join(" · ", new[] { links > 0 ? $"연결 문제 {links}건" : "", other > 0 ? $"오류 {other}건" : "" }.Where(text => text.Length > 0));
         }
     }
 

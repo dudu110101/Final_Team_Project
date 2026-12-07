@@ -186,7 +186,7 @@ public sealed partial class MotorSession
                     }
                     jog.Failure = new(value, value == "LIMIT"
                         ? $"M{jog.Axis + 1} 펄스 한계에 도달했습니다."
-                        : "Mega가 조그 시작을 거절했습니다. 최신 출력과 조그 설정을 확인하세요.");
+                        : "우노가 조그 시작을 거절했습니다. 최신 출력과 조그 설정을 확인하세요.");
                     jog.Result = "REJECTED";
                     jog.ResultAt = Stopwatch.GetTimestamp();
                     jog.FirstUsableState = link.LastPing + 1;

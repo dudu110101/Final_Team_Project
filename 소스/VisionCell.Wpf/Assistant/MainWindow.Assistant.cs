@@ -336,11 +336,14 @@ public partial class MainWindow
                 var live = shortcutLive = Station.ReadAssistantLive(now);
                 var answer = await Task.Run(() => AssistantOperations.ReadAsync(topic, client, live.Agv2DeviceId, token, live.Equipment,
                     question.Devices, question.Detailed, live.Now), token);
-                if (!token.IsCancellationRequested)
+                if (token.IsCancellationRequested) return;
+                if (topic == AssistantTopic.Today)
                 {
-                    turn.Tick(watch.Elapsed);
-                    turn.Complete(new(answer, new(), ModelUse.Skipped));
+                    await CompleteDailyReportAsync(turn, answer, sources, engine, watch, token);
+                    return;
                 }
+                turn.Tick(watch.Elapsed);
+                turn.Complete(new(answer, new(), ModelUse.Skipped));
                 return;
             }
             AssistantSnapshot snapshot;
@@ -397,6 +400,43 @@ public partial class MainWindow
                 catch (Exception) { }
             }));
         }
+    }
+
+    // The single daily report: central server records first, PC records when the server cannot be reached,
+    // and a short AI summary only when the local model is ready. The numbers are shown before the summary is written.
+    private async Task CompleteDailyReportAsync(AssistantTurn turn, AssistantAnswer answer, AssistantSources sources,
+        AssistantEngine engine, System.Diagnostics.Stopwatch watch, CancellationToken token)
+    {
+        if (answer.ServerOffline)
+        {
+            var now = DateTimeOffset.Now;
+            var live = Station.ReadAssistantLive(now);
+            TrimAssistantHistory(now);
+            live = live with { Records = live.Records.Concat(_assistantObserved).ToArray() };
+            var server = _server?.GetAssistantSession();
+            var snapshot = await Task.Run(() => sources.ReadAsync(live, server, true, token), token);
+            if (token.IsCancellationRequested) return;
+            answer = AssistantEngine.PcReport(snapshot) with { Title = answer.Title };
+        }
+        if (!_assistantReady || answer.Report is null)
+        {
+            turn.Tick(watch.Elapsed);
+            turn.Complete(new(answer, new(), ModelUse.Skipped));
+            return;
+        }
+        turn.ShowFacts(answer);
+        turn.SetStage(AssistantTurn.Writing);
+        var run = await Task.Run(() => engine.SummarizeAsync(answer, narration => _ = Dispatcher.BeginInvoke(DispatcherPriority.Normal,
+            new Action(() =>
+            {
+                if (token.IsCancellationRequested || !turn.IsWorking) return;
+                try { turn.ShowNarration(narration); }
+                catch (Exception) { }
+            })), token), token);
+        if (token.IsCancellationRequested) return;
+        turn.Tick(watch.Elapsed);
+        turn.Complete(run);
+        if (run.Model != ModelUse.Skipped) _assistantReady = run.Model == ModelUse.Succeeded;
     }
 
     // Start-up load shows "AI 준비 중" and holds questions; an answer in progress shows "AI 분석 중".

@@ -1,18 +1,20 @@
 # 모블공업(주) · 기어 검사 자동화
 
-모블공업(주) 기어 검사 자동화 프로젝트의 Windows 작업자 프로그램입니다. 기어 공급, 외관·높이 검사, 팔레트 적재와 AGV 이송을 한 화면에서 운영합니다. 이 저장소의 기준은 **2026년 12월 5일 실장비용 통합본**입니다.
+모블공업(주) 기어 검사 자동화 프로젝트의 Windows 작업자 프로그램입니다. 기어 공급, 외관·높이 검사, 팔레트 적재와 AGV 이송을 한 화면에서 운영합니다. 이 저장소의 기준은 **2026년 12월 7일 최종수정본**입니다.
 
 ## 공정과 소스
 
 | 공정 | 주요 동작 | PC 소스 | 장비 코드 |
 | --- | --- | --- | --- |
-| CAM1 공급부 | 공급팔, 투입 실린더, 공급 카메라 | [VisionCell.Supply](소스/VisionCell.Supply/), [Teaching.Core](소스/Teaching.Core/) | [라즈베리파이 중계와 Arduino Mega](장비/CAM1/) |
+| CAM1 공급부 | 공급팔, 투입 실린더, 공급 카메라 | [VisionCell.Supply](소스/VisionCell.Supply/), [Teaching.Core](소스/Teaching.Core/) | [라즈베리파이 중계](장비/CAM1/pi/relay.py), [Arduino Uno 펌웨어](장비/CAM1/arduino/TeachingUno/) |
 | CAM2 검사부 | 상단 외관·QR·직경, 측면 높이, 검사 사진과 결과 전송, 불량 배출 | [C# 검사 워커](소스/VisionCell.Cam2Inspection/), [작업자 화면](소스/VisionCell.Wpf/) | [Raspberry Pi 5 배출 제어](장비/CAM2/cam2_reject_pi.py) |
 | CAM3 적재부 | 적재팔, 컨베이어 시작·정지, 6칸 만재 감지와 빈 팔레트 확인 | [PalletArm](소스/VisionCell.Wpf/PalletArm/) | [라즈베리파이 중계](장비/CAM3/arm_wifi2.py), [컨베이어 Mega 보관본](장비/로컬보관코드_실장비일치미확인/MegaArmConveyor/) |
 | AGV 1 | 정상 팔레트 이송, ESP-01 연결과 운행 상태 | [ESP 클라이언트](소스/VisionCell.Wpf/Agv1EspClient.cs) | [Wi-Fi 펌웨어](장비/AGV1/agv1_wifi/) |
 | AGV 2 | 불량품 이송, 라인 추종과 지게 제어 | [라즈베리파이 클라이언트](소스/VisionCell.Wpf/Agv2BridgeClient.cs) | [주행·중계 파이썬](장비/AGV2/) |
 
 [작업자 프로그램](소스/VisionCell.Wpf/)은 장비 상태, 경보, 제품 이력과 Excel·PDF 보고서를 표시합니다. [AI 도우미](소스/VisionCell.Wpf/Assistant/)는 공정 기록을 읽어 현황과 일일보고서를 보여 줍니다. 로컬 Ollama에 기본 모델 `qwen3:4b-instruct-2507-q4_K_M`을 설치하면 설명을 생성하며, 모델 연결이 없을 때도 기록 요약을 볼 수 있습니다.
+
+일일보고서는 공급, 검사, 불량률, 적재 확인, 정지·오류를 순서대로 보여 줍니다. 중앙 서버 기록을 우선 조회하고 연결이 끊기면 작업자 PC 기록으로 요약합니다. 조회하지 못한 집계는 **확인 불가**로 표시합니다.
 
 ## 자동 운전 흐름
 
@@ -31,9 +33,11 @@ dotnet build .\소스\VisionCell.Wpf\VisionCell.sln -c Release
 dotnet publish .\소스\VisionCell.Wpf\VisionCell.Wpf.csproj -c Release -p:PublishProfile=Compact -o .\Windows-x64_CAM3_ServerEvents
 ```
 
-현장 실행에는 빌드 결과 외에 해당 설비의 카메라 보정값과 저장된 로봇 자세가 필요합니다. 팀 내부에서 받은 12월 5일 실행 패키지의 `Inspection`, `저장데이터`, `설정_참고`, `teaching-arm-v1.json`, `teaching-arm-v1.json.camera.json`, `Windows-x64_CAM3_ServerEvents/calibration`을 같은 상대 경로에 둡니다. 이 값들은 각 카메라와 로봇 설치 상태에 대응합니다. [Start_VisionCell.cmd](Start_VisionCell.cmd)는 저장 자세를 Windows 사용자 프로필에 적용한 뒤 프로그램을 실행합니다. 배포 설정이 달라져 기존 자세를 교체할 때는 초기화 스크립트가 이전 값을 별도 폴더에 백업합니다.
+현장 실행에는 빌드 결과 외에 해당 설비의 카메라 보정값과 저장된 로봇 자세가 필요합니다. 팀 내부에서 받은 12월 7일 실행 패키지의 `Inspection`, `저장데이터`, `설정_참고`, `teaching-arm-v1.json`, `teaching-arm-v1.json.camera.json`, `Windows-x64_CAM3_ServerEvents/calibration`을 같은 상대 경로에 둡니다. 이 값들은 각 카메라와 로봇 설치 상태에 대응합니다. [Start_VisionCell.cmd](Start_VisionCell.cmd)는 저장 자세를 Windows 사용자 프로필에 적용한 뒤 프로그램을 실행합니다. 배포 설정이 달라져 기존 자세를 교체할 때는 초기화 스크립트가 이전 값을 별도 폴더에 백업합니다.
 
 작업자 로그인은 외장 지문센서와 팀의 V5 중앙 서버를 사용합니다. AGV 1·2 주소는 로그인 전 시스템 연결에서 설정하고, CAM2 불량 배출 파이는 검사 화면의 **배출 설정**에서 지정합니다. 중앙 서버·DB와 관리자 앱은 별도 배포 구성입니다.
+
+CAM1은 Arduino IDE에서 **Arduino Uno** 보드를 선택해 `장비/CAM1/arduino/TeachingUno/TeachingUno.ino`를 빌드합니다. 작업자 프로그램, 라즈베리파이 중계, 공급부 펌웨어는 통신 프로토콜 2를 사용합니다.
 
 AGV 1의 Wi-Fi 펌웨어는 [wifi_secrets.example.h](장비/AGV1/agv1_wifi/wifi_secrets.example.h)를 같은 폴더의 `wifi_secrets.h`로 복사하고 현장 Wi-Fi 값을 채운 뒤 빌드합니다. 컨베이어 Mega 보관본은 현장 보드와 펌웨어 버전 일치 여부가 확인되지 않은 소스입니다.
 

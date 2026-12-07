@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bridge the teaching app to Mega USB serial and serve the latest camera JPEG."""
+"""Bridge the teaching app to Arduino Uno USB serial and serve the latest camera JPEG."""
 
 import argparse
 import contextlib
@@ -232,7 +232,7 @@ class ControlServer(LimitedThreads, socketserver.TCPServer):
             try:
                 self.link.close()
             except OSError:
-                warn("Mega 시리얼 연결을 닫는 중 오류가 발생했습니다.")
+                warn("우노 시리얼 연결을 닫는 중 오류가 발생했습니다.")
             finally:
                 self.link = None
 
@@ -357,7 +357,7 @@ class ControlHandler(socketserver.BaseRequestHandler):
             with contextlib.suppress(OSError):
                 self.request.shutdown(socket.SHUT_RDWR)
             self.server.close_link()
-            warn("Mega 시리얼을 열거나 사용할 수 없습니다. USB 장치와 접근 권한을 확인하세요.")
+            warn("우노 시리얼을 열거나 사용할 수 없습니다. USB 장치와 접근 권한을 확인하세요.")
 
     def accept_command(self, line):
         fields = fields_of(line)
@@ -380,7 +380,7 @@ class ControlHandler(socketserver.BaseRequestHandler):
         if (not self.ready or payload is None or len(fields) != 3 + len(payload)
                 or protocol_id(fields[1]) != self.session or protocol_id(fields[2]) is None):
             return False
-        # Mega owns motion validation and reports payload errors for valid command IDs.
+        # The Uno owns motion validation and reports payload errors for valid command IDs.
         return all(protocol_id(field) is not None if key is None else field.startswith(key)
                    for key, field in zip(payload, fields[3:]))
 
@@ -408,7 +408,7 @@ class ControlHandler(socketserver.BaseRequestHandler):
         return kind != b"LOST"
 
     def unsupported_firmware(self):
-        warn("Mega 펌웨어의 통신 버전이 다릅니다. 버전 2 펌웨어를 올리세요.")
+        warn("우노 펌웨어의 통신 버전이 다릅니다. 버전 2 펌웨어를 올리세요.")
         raise VersionError()
 
 
@@ -539,7 +539,7 @@ def usb_capture(frames, index, width, height, stopped):
 
 def main():
     parser = argparse.ArgumentParser(description="로봇팔 티칭 도구 Raspberry Pi 중계")
-    parser.add_argument("--serial", required=True, help="Arduino Mega의 USB 시리얼 장치")
+    parser.add_argument("--serial", required=True, help="Arduino Uno의 USB 시리얼 장치")
     parser.add_argument("--host", default="127.0.0.1", help="서비스가 수신하는 IPv4 주소")
     parser.add_argument("--control-port", type=int, default=8765)
     parser.add_argument("--camera-port", type=int, default=8766)

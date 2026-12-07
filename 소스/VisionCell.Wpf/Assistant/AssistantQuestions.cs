@@ -101,9 +101,10 @@ internal sealed record AssistantQuestion(AssistantMode Mode, string[] Topics, As
         if (Has("공급") && Has("검사") && Has("적재"))
             return new(AssistantMode.Free, [], Unsupported: AssistantFacts.ProductTraceLimit);
         if (Has("보고서", "작업보고")) return new(AssistantMode.Report, [], selected, Today: true);
-        if (Has("현황", "상황", "운전중", "가동중", "대기중", "어때", "정상인가", "정상이야", "상태", "연결됐", "연결되", "연결중"))
+        if (Has("현황", "상황", "운전중", "가동중", "대기중", "어때", "정상인가", "정상이야", "상태", "연결됐", "연결되", "연결중",
+                "괜찮", "잘돌아", "돌아가"))
             topics.Add("current_state");
-        if (Has("왜", "원인", "정지", "멈췄", "멈춘", "오류", "경보", "알람", "고장", "중단", "에러", "장애"))
+        if (Has("왜", "원인", "정지", "멈췄", "멈춘", "오류", "경보", "알람", "고장", "중단", "에러", "장애", "문제", "이상있", "이상없", "이상한"))
             topics.Add("recent_errors");
         bool defects = Has("불량유형", "불량종류", "어떤불량", "무슨불량", "불량원인", "불량항목", "높이불량", "외관불량", "qr불량");
         if (Has("수량", "실적", "몇개", "몇건", "얼마나", "불량률", "판정비율", "정상률", "갯수", "개수", "검사결과", "공급량", "검사량") &&

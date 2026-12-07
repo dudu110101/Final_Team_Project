@@ -254,17 +254,34 @@ internal static class AssistantOperations
             preview += $"\n빈 팔레트 · {pallet}\n인계 · {handoff[0]}";
             if (handoff.Count > 1) preview += $" (외 {handoff.Count - 1}개 항목)";
             if (!data.Connected) preview = "중앙 서버에 연결할 수 없어 오늘 작업일보를 조회하지 못했습니다.";
+            // Five numbers in process order. A count that could not be confirmed reads "확인 불가", never zero.
+            string incidentsCount = timeline.Length == 0 && partialTimeline ? "확인 불가" : $"{timeline.Length}건";
             var report = new AssistantReport(range, [
-                new("검사 기록", Count(finals.Length)), new("정상", Count(ok)),
-                new("불량", Count(ng), inspectionsRead && ng > 0 ? "bad" : ""), new("불량률", rate)
+                new("공급", supplyRead ? $"{supplied.Count(r => r.Result == "COMPLETED")}개" : "확인 불가"),
+                new("검사", Count(finals.Length), "", inspectionsRead ? $"정상 {ok} · 불량 {ng}" : ""),
+                new("불량률", rate, inspectionsRead && ng > 0 ? "bad" : ""),
+                new("적재 확인", loadingRead ? $"{placed}개" : "확인 불가"),
+                new("정지·오류", incidentsCount, timeline.Length > 0 ? "warn" : "")
             ], [
-                new("공급부", supply, supplyRead ? $"공급 중단 {interrupted}건" : "확인 불가", links[AssistantDevice.Cam1]),
-                new("적재부", loading, loadingRead ? $"집기 실패 {pickupFailures}건 · 재시도 {retries}건 · 적재 미확인 {placeFailures}건" : "확인 불가",
-                    links[AssistantDevice.Cam3]),
-                new("검사부", "위 검사 실적 참조", "—", links[AssistantDevice.Cam2])
+                new("공급부", supplyRead ? $"완료 {supplied.Count(r => r.Result == "COMPLETED")}개" : "확인 불가",
+                    !supplyRead ? "확인 불가" : interrupted > 0 ? $"공급 중단 {interrupted}건" : "—",
+                    ConnectionStatus(Device(AssistantDevice.Cam1), data.Now)),
+                new("검사부", inspectionsRead ? $"정상 {ok}개 · 불량 {ng}개" : "확인 불가", "—",
+                    ConnectionStatus(Device(AssistantDevice.Cam2), data.Now)),
+                new("적재부", !loadingRead ? "확인 불가" : palletRead && exchanges.Length > 0
+                        ? $"적재 확인 {placed}개 · 팔레트 교체 {exchanges.Length}회" : $"적재 확인 {placed}개",
+                    !loadingRead ? "확인 불가" : HandlingFailures(), ConnectionStatus(Device(AssistantDevice.Cam3), data.Now))
             ], timeline, "", [source], emptyTimeline, new(quality, pallet, groups, waiting));
             return new("오늘 작업일보", $"공정 기록 발생 시각 · {range} (PC 현지 시각)", data.Now, source, [], [],
-                limits.ToArray(), handoff.ToArray(), true, preview, [source, range], report, IsServerSummary: true, QueryFailed: queryFailed);
+                limits.ToArray(), handoff.ToArray(), true, preview, [source, range], report, IsServerSummary: true, QueryFailed: queryFailed,
+                ServerOffline: !data.Connected);
+
+            string HandlingFailures()
+            {
+                var parts = new[] { (pickupFailures, "집기 실패"), (retries, "재시도"), (placeFailures, "적재 미확인") }
+                    .Where(item => item.Item1 > 0).Select(item => $"{item.Item2} {item.Item1}건").ToArray();
+                return parts.Length > 0 ? string.Join(" · ", parts) : "—";
+            }
         }
 
         string Incident(bool stop)

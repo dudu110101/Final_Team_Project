@@ -176,10 +176,12 @@ internal sealed record AssistantSection(string Scope, bool HasData, AssistantFac
     string[] Limits, string[] Checks, string? Headline = null);
 
 // Structured one-page report. Every value is computed by code; the model only adds the short summary.
-public sealed record AssistantKpi(string Label, string Value, string Tone = "")
+public sealed record AssistantKpi(string Label, string Value, string Tone = "", string Note = "")
 {
     public bool IsBad => Tone == "bad";
     public bool IsWarn => Tone == "warn";
+    public bool HasNote => Note.Length > 0;
+    public string Text => HasNote ? $"{Label} {Value} ({Note})" : $"{Label} {Value}";
 }
 public sealed record AssistantProcessRow(string Name, string Done, string Failures, string Issues);
 public sealed record AssistantTimelineRow(string Time, string Device, string Text);
@@ -192,16 +194,30 @@ public sealed record AssistantReport(string Range, AssistantKpi[] Kpis, Assistan
     AssistantTimelineRow[] Timeline, string Defects, string[] Badges, string EmptyTimeline = "조회 범위에 정지·오류 기록이 없습니다.",
     AssistantHandover? Handover = null)
 {
+    internal const int TimelineVisible = 8;
     public bool HasTimeline => Timeline.Length > 0;
     public bool HasDefects => Defects.Length > 0;
     public bool IsHandover => Handover is not null;
-    public string TimelineHeading => IsHandover && HasTimeline ? $"정지·오류 이력 · {Timeline.Length}건" : "오늘 발생한 정지·오류";
+    public string TimelineHeading => HasTimeline ? $"정지·오류 · {Timeline.Length}건" : "정지·오류";
+    // The window shows the latest rows; the full list stays in the copy text.
+    public AssistantTimelineRow[] TimelineShown => Timeline.TakeLast(TimelineVisible).ToArray();
+    public bool HasTimelineMore => Timeline.Length > TimelineVisible;
+    public string TimelineMore => $"이전 {Timeline.Length - TimelineVisible}건은 텍스트 복사에 포함";
+    // Defect reasons as short chips: server reasons with counts, or the PC defect types.
+    public string[] DefectChips => Handover is { Groups.Length: > 0 } handover ? handover.Groups.Select(group => group.Heading).ToArray()
+        : Defects.Split(" · ", StringSplitOptions.RemoveEmptyEntries);
+    public bool HasDefectChips => DefectChips.Length > 0;
+    public string DefectNote => Handover is { } handover
+        ? string.Join(" · ", new[] { handover.Groups.Length == 0 ? handover.Quality : "", handover.Pending }.Where(text => text.Length > 0))
+        : "";
+    public bool HasDefectNote => DefectNote.Length > 0;
+    public bool ShowDefects => HasDefectChips || HasDefectNote;
 }
 
 internal sealed record AssistantAnswer(string Title, string Scope, DateTimeOffset AsOf, string Source,
     AssistantFact[] Facts, AssistantEvidence[] Evidence, string[] Limits, string[] Checks, bool IsReport,
     string Headline = "", string[]? Badges = null, AssistantReport? Report = null, bool IsServerSummary = false,
-    bool QueryFailed = false)
+    bool QueryFailed = false, bool ServerOffline = false)
 {
     public string Basis => $"{Scope}\n기준 {AssistantLabels.Time(AsOf)} · {Source}";
     public bool HasArchiveEvidence => Evidence.Any(item => item.Source == AssistantLabels.Source(RecordSource.PcSqlite));
@@ -225,10 +241,16 @@ internal sealed record AssistantAnswer(string Title, string Scope, DateTimeOffse
         var checks = Checks.Concat(aiCheck.Length == 0 ? [] : [aiCheck]).Select(line => "- " + line);
         if (Report is { } report)
         {
+            // The handover list holds only recorded items; an AI check stays with the AI summary.
+            if (report.IsHandover)
+            {
+                checks = Checks.Select(line => "- " + line);
+                if (aiCheck.Length > 0) summary = string.Join(" ", new[] { summary, "확인할 점 · " + aiCheck }.Where(line => line.Length > 0));
+            }
             var lines = new List<string>
             {
                 $"[{Title}] {report.Range}", "기준: " + string.Join(" / ", report.Badges), "",
-                "■ 요약", string.Join(" · ", report.Kpis.Select(item => $"{item.Label} {item.Value}"))
+                "■ 요약", string.Join(" · ", report.Kpis.Select(item => item.Text))
             };
             if (report.Handover is { } handover)
             {

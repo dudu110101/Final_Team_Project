@@ -49,7 +49,9 @@
       <Border Background="{DynamicResource ConsoleBandBrush}" CornerRadius="4" Padding="7,4" Margin="0,0,4,4">
         <StackPanel>
           <TextBlock Text="{Binding Label}" FontSize="11" Foreground="{DynamicResource ConsoleMutedBrush}"/>
-          <TextBlock x:Name="KpiValue" Text="{Binding Value}" FontSize="17" FontWeight="SemiBold"/>
+          <TextBlock x:Name="KpiValue" Text="{Binding Value}" FontSize="17" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+          <TextBlock Text="{Binding Note}" FontSize="10" Foreground="{DynamicResource ConsoleMutedBrush}" TextTrimming="CharacterEllipsis"
+                     Visibility="{Binding HasNote, Converter={StaticResource Show}}"/>
         </StackPanel>
       </Border>
       <DataTemplate.Triggers>

@@ -2,7 +2,7 @@ namespace Teaching.Core;
 
 public static class LegacyMotion
 {
-    // Matches TeachingMega v1's integer rounding before writeMicroseconds().
+    // Matches TeachingUno (formerly named TeachingMega) v1's integer rounding before writeMicroseconds().
     public static int PulseFromTenths(int angleTenths)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(angleTenths);
