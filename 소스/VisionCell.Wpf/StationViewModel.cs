@@ -516,6 +516,7 @@ public sealed partial class StationViewModel : INotifyPropertyChanged, IAsyncDis
         if (mode != LineStopMode.PalletExchange) CancelPalletExchange();
         if (_lineStopping && mode <= _stopMode) return _stopWork ?? Task.CompletedTask;
         int version = ++_stopVersion;
+        _resumeAwaitsButtonRelease = false;
         _stopMode = mode;
         _lineStopRequested = true;
         _lineStopping = true;

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The central server speaks plain HTTP on the factory network and its Wi-Fi address can change (DHCP),
+  so cleartext is allowed for every host. Use only on the internal network.
+  To lock it to one address instead, replace base-config with:
+    <domain-config cleartextTrafficPermitted="true"><domain includeSubdomains="false">192.168.1.18</domain></domain-config>
+-->
+<network-security-config>
+	<base-config cleartextTrafficPermitted="true" />
+</network-security-config>

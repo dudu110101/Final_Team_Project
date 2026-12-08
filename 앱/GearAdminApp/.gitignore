@@ -1,0 +1,9 @@
+bin/
+obj/
+.vs/
+*.apk
+*.aab
+*.ipa
+*.jks
+*.keystore
+*.mobileprovision

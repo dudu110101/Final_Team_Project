@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="GearAdminApp.MainPage"
+             Title="모블공업(주)">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="서버 주소" Order="Secondary" Clicked="OnChangeAddress" />
+        <ToolbarItem Text="새로고침" Order="Secondary" Clicked="OnRetry" />
+    </ContentPage.ToolbarItems>
+
+    <Grid>
+        <WebView x:Name="Web"
+                 Navigating="OnNavigating"
+                 Navigated="OnNavigated" />
+
+        <ActivityIndicator x:Name="Loading"
+                           IsRunning="True"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center" />
+
+        <!-- Shown when the server cannot be reached -->
+        <VerticalStackLayout x:Name="ErrorPanel"
+                             IsVisible="False"
+                             VerticalOptions="Center"
+                             Padding="24"
+                             Spacing="12"
+                             BackgroundColor="{AppThemeBinding Light=White, Dark=#0E1116}">
+            <Label Text="중앙 서버에 연결할 수 없습니다."
+                   FontSize="18"
+                   HorizontalTextAlignment="Center"
+                   TextColor="{AppThemeBinding Light=#17202B, Dark=#E6EDF3}" />
+            <Label x:Name="CurrentUrlLabel"
+                   FontSize="14"
+                   HorizontalTextAlignment="Center"
+                   TextColor="{AppThemeBinding Light=#5D6B7A, Dark=#8B98A6}" />
+            <Label Text="서버 PC와 같은 Wi-Fi에 연결되어 있는지, 서버가 실행 중인지, 서버 주소가 맞는지 확인하세요."
+                   FontSize="14"
+                   HorizontalTextAlignment="Center"
+                   TextColor="{AppThemeBinding Light=#5D6B7A, Dark=#8B98A6}" />
+            <Button Text="다시 시도" Clicked="OnRetry" />
+            <Button Text="서버 주소 변경" Clicked="OnChangeAddress" />
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>

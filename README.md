@@ -1,6 +1,6 @@
 # 모블공업(주) · 기어 검사 자동화
 
-모블공업(주) 기어 검사 자동화 프로젝트의 Windows 작업자 프로그램입니다. 기어 공급, 외관·높이 검사, 팔레트 적재와 AGV 이송을 한 화면에서 운영합니다. 이 저장소의 기준은 **2026년 12월 7일 최종수정본**입니다.
+모블공업(주) 기어 검사 자동화 프로젝트의 Windows 작업자 프로그램, 장비 제어 코드, 모바일 관리자 앱을 담고 있습니다. 작업자 프로그램에서는 기어 공급, 외관·높이 검사, 팔레트 적재와 AGV 이송을 한 화면에서 운영합니다. 작업자 프로그램은 **2026년 12월 8일 최종본**을 기준으로 합니다.
 
 ## 공정과 소스
 
@@ -24,6 +24,12 @@
 
 운전 중 정지나 연결 끊김으로 교체 확인이 끝나지 않으면, 현장에서 차량 정차와 팔레트 안착을 확인한 뒤 CAM3의 **팔레트 교체 수동 확인**을 사용합니다.
 
+12월 8일 최종본에서는 비상정지 후 작업구역·팔 위치·집게 확인을 먼저 할 수 있습니다. 운전 재개는 물리 비상정지 버튼을 해제한 뒤 **시작**을 눌러야 하며, 프로그램은 배출 파이 연결과 운전 조건을 다시 확인합니다.
+
+## 모바일 관리자 앱
+
+[GearAdminApp](앱/GearAdminApp/)은 Android와 iPhone에서 중앙 서버의 관리자 페이지(`/admin/`)를 여는 .NET MAUI 앱입니다. **서버 주소** 메뉴에 현장 서버 주소를 입력하고 관리자 계정으로 로그인합니다. 플랫폼별 빌드와 실기기 실행 절차는 [앱 README](앱/GearAdminApp/README.md)에 있습니다.
+
 ## 빌드와 현장 실행
 
 Windows x64에서 .NET 8 SDK와 Windows SDK가 필요합니다. CAM2 상세 화면은 Microsoft Edge WebView2 런타임을 사용합니다. 저장소 루트에서 다음 명령을 실행합니다.
@@ -33,9 +39,9 @@ dotnet build .\소스\VisionCell.Wpf\VisionCell.sln -c Release
 dotnet publish .\소스\VisionCell.Wpf\VisionCell.Wpf.csproj -c Release -p:PublishProfile=Compact -o .\Windows-x64_CAM3_ServerEvents
 ```
 
-현장 실행에는 빌드 결과 외에 해당 설비의 카메라 보정값과 저장된 로봇 자세가 필요합니다. 팀 내부에서 받은 12월 7일 실행 패키지의 `Inspection`, `저장데이터`, `설정_참고`, `teaching-arm-v1.json`, `teaching-arm-v1.json.camera.json`, `Windows-x64_CAM3_ServerEvents/calibration`을 같은 상대 경로에 둡니다. 이 값들은 각 카메라와 로봇 설치 상태에 대응합니다. [Start_VisionCell.cmd](Start_VisionCell.cmd)는 저장 자세를 Windows 사용자 프로필에 적용한 뒤 프로그램을 실행합니다. 배포 설정이 달라져 기존 자세를 교체할 때는 초기화 스크립트가 이전 값을 별도 폴더에 백업합니다.
+현장 실행에는 빌드 결과 외에 해당 설비의 카메라 보정값과 저장된 로봇 자세가 필요합니다. 팀 내부에서 받은 12월 8일 실행 패키지의 `Inspection`, `저장데이터`, `설정_참고`, `teaching-arm-v1.json`, `teaching-arm-v1.json.camera.json`, `Windows-x64_CAM3_ServerEvents/calibration`을 같은 상대 경로에 둡니다. 이 값들은 각 카메라와 로봇 설치 상태에 대응합니다. [Start_VisionCell.cmd](Start_VisionCell.cmd)는 저장 자세를 Windows 사용자 프로필에 적용한 뒤 프로그램을 실행합니다. 배포 설정이 달라져 기존 자세를 교체할 때는 초기화 스크립트가 이전 값을 별도 폴더에 백업합니다.
 
-작업자 로그인은 외장 지문센서와 팀의 V5 중앙 서버를 사용합니다. AGV 1·2 주소는 로그인 전 시스템 연결에서 설정하고, CAM2 불량 배출 파이는 검사 화면의 **배출 설정**에서 지정합니다. 중앙 서버·DB와 관리자 앱은 별도 배포 구성입니다.
+작업자 로그인은 외장 지문센서와 팀의 V5 중앙 서버를 사용합니다. AGV 1·2 주소는 로그인 전 시스템 연결에서 설정하고, CAM2 불량 배출 파이는 검사 화면의 **배출 설정**에서 지정합니다. 중앙 서버와 운영 DB는 별도 배포 구성입니다.
 
 CAM1은 Arduino IDE에서 **Arduino Uno** 보드를 선택해 `장비/CAM1/arduino/TeachingUno/TeachingUno.ino`를 빌드합니다. 작업자 프로그램, 라즈베리파이 중계, 공급부 펌웨어는 통신 프로토콜 2를 사용합니다.
 

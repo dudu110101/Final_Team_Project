@@ -10,6 +10,10 @@ public sealed partial class StationViewModel
     private DateTimeOffset _lastRejectCapture;
     private readonly Func<IRejectServoPort>? _connectRejectPort;
     private bool _rejectArming, _checkingEmergencyReset;
+    // The last reject link attempt was refused because the e-stop button is still pressed.
+    private bool _rejectButtonPressed;
+    // Reset was confirmed while the button was pressed. Start re-checks the button before resuming.
+    private bool _resumeAwaitsButtonRelease;
     private string? _rejectNotice;
 
     public string RejectServoStatus => _rejectNotice ??
@@ -83,7 +87,7 @@ public sealed partial class StationViewModel
             return;
         }
 
-        if (held && !RejectLinkReady)
+        if (held && !RejectLinkReady && !(_rejectRun is null && _resumeAwaitsButtonRelease))
         {
             await StopForEmergencyAsync("일시정지 중 비상정지 감시 연결 끊김", "배출 파이와 공급부 상태를 확인하세요.");
             return;
@@ -142,13 +146,16 @@ public sealed partial class StationViewModel
         _checkingEmergencyReset = true;
         try
         {
-            if (!await OpenRejectRunAsync(startPaused: true)) return;
+            // A pressed button no longer blocks the reset. Start checks it again before resuming.
+            bool linked = await OpenRejectRunAsync(startPaused: true);
+            if (!linked && !_rejectButtonPressed) return;
             if (version != _stopVersion || _closing || _loggingOut || !LoggedIn) return;
-            if (!EmergencyWarning || CameraInterlockActive || !RejectCamerasReady || !RejectLinkReady || !confirm())
+            if (!EmergencyWarning || CameraInterlockActive || !RejectCamerasReady || (linked && !RejectLinkReady) || !confirm())
             {
                 await StopLineAsync("비상정지 해제 확인 중 장비 상태 변경", "공급팔과 실린더를 확인하세요.");
                 return;
             }
+            _resumeAwaitsButtonRelease = !linked;
             EmergencyWarning = false;
             Changed();
         }
@@ -168,6 +175,7 @@ public sealed partial class StationViewModel
             return false;
         }
         _rejectArming = true;
+        _rejectButtonPressed = false;
         var run = new RejectServoRun(_rejectSettings, _connectRejectPort, startPaused);
         _rejectRun = run;
         SetRejectNotice("배출 파이 연결 확인 중");
@@ -177,6 +185,7 @@ public sealed partial class StationViewModel
             if (!ReferenceEquals(run, _rejectRun)) return false;
             _ = ObserveRejectLinkAsync(run);
             if (!RejectLinkReady) return false;
+            _resumeAwaitsButtonRelease = false;
             _rejectCaptureFrom = DateTimeOffset.UtcNow;
             _lastRejectCapture = default;
             SetRejectNotice(startPaused ? "비상정지 해제 확인 · 서보 출력 정지 · 시작 대기" :
@@ -188,11 +197,11 @@ public sealed partial class StationViewModel
         {
             if (!ReferenceEquals(run, _rejectRun)) return false;
             await StopRejectServo();
-            if (startPaused && error is not RejectServoEstopException)
+            _rejectButtonPressed = error is RejectServoEstopException;
+            if (startPaused && !_rejectButtonPressed)
                 await StopLineAsync("비상정지 해제 확인 실패", error.Message);
-            SetRejectNotice(error is RejectServoEstopException
-                ? startPaused ? "비상정지 버튼을 돌려 해제하고 작업구역·팔 위치·집게 확인을 다시 누르세요." :
-                    "비상정지 버튼이 눌려 있습니다 · 버튼을 돌려 해제한 뒤 시작하세요."
+            SetRejectNotice(_rejectButtonPressed
+                ? "비상정지 버튼이 눌려 있습니다 · 버튼을 돌려 해제한 뒤 시작하세요."
                 : $"배출 파이 연결 실패 · {error.Message}", line: true);
             return false;
         }
@@ -209,7 +218,7 @@ public sealed partial class StationViewModel
         {
             if (!ReferenceEquals(run, _rejectRun)) return;
             if (error is RejectServoEstopException)
-                await StopForEmergencyAsync("비상정지 버튼", "버튼을 돌려 해제하고 확인을 누른 뒤 시작하세요.", button: true);
+                await StopForEmergencyAsync("비상정지 버튼", "확인을 누르고, 버튼을 돌려 해제한 뒤 시작하세요.", button: true);
             else if (RejectServoRun.IsLinkLost(error))
                 // Without the Pi link the e-stop button cannot be seen, so treat it as an emergency stop.
                 await StopForEmergencyAsync(error is TimeoutException ? "배출 파이 응답 없음" : "배출 파이 연결 끊김", error.Message);
