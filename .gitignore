@@ -52,3 +52,13 @@ __pycache__/
 /teaching-arm-v1.json.camera.json
 /소스/VisionCell.Wpf/calibration/
 wifi_secrets.h
+
+# Central server settings and generated data
+/서버/ServerCs_v5/server_config.json
+/서버/ServerCs_v5/server_config.json.tmp
+/서버/ServerCs_v5/manager_fingerprint.json
+/서버/ServerCs_v5/manager_theme.txt
+/서버/ServerCs_v5/server_cs.pid
+/서버/ServerCs_v5/data/
+/서버/ServerCs_v5/logs/
+/서버/ServerCs_v5/dist/

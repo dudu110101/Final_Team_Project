@@ -11,7 +11,7 @@
 
 ## 모블공업(주) 작업자 프로그램 기준
 
-2026년 12월 8일 작업자용 최종본은 Windows/.NET 8 WPF와 C# 검사 워커, Arduino·라즈베리파이 장비 코드를 사용한다. Android·iPhone 관리자 앱 소스는 [앱/GearAdminApp](../앱/GearAdminApp/)에 있고, 중앙 서버와 운영 DB는 별도로 관리한다. 실행과 검증 명령은 [README](../README.md)에 있다.
+2026년 12월 8일 작업자용 최종본은 Windows/.NET 8 WPF와 C# 검사 워커, Arduino·라즈베리파이 장비 코드를 사용한다. Android·iPhone 관리자 앱 소스는 [앱/GearAdminApp](../앱/GearAdminApp/)에 있고, V5 중앙 서버와 DB 변환 스크립트는 [서버](../서버/)에 있다. 운영 DB는 각 배포 환경에서 관리한다. 실행과 검증 명령은 [README](../README.md)에 있다.
 
 ## 팀 전체 기준으로 결정할 사항
 

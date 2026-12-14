@@ -1,0 +1,203 @@
+<Window x:Class="ServerManager.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:ServerManager" Title="모블공업(주) · 기어 검사 중앙 서버 관리자 · v5 시험" Width="1320" Height="1000" MinWidth="1180" MinHeight="940" WindowStartupLocation="CenterScreen" Background="{DynamicResource Bg}" Foreground="{DynamicResource Text}" FontFamily="Malgun Gothic" FontSize="13">
+ <Grid>
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+
+  <!-- Header like the VISIONCELL operator screen: MOBLE logo | light/dark buttons | trapezoid title | date and time -->
+  <Border Grid.Row="0" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1">
+   <StackPanel>
+    <Border BorderBrush="{DynamicResource Line2}" BorderThickness="0,0,0,1">
+     <Grid Height="58" Margin="18,0">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+      <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+       <StackPanel VerticalAlignment="Center">
+        <Border Background="#1F3A7A" Padding="10,1,10,2"><TextBlock Text="MOBLE" FontFamily="Arial" FontStyle="Italic" FontWeight="ExtraBold" FontSize="22" Foreground="White"/></Border>
+        <Border Background="#D9262C" Height="5"/>
+       </StackPanel>
+       <TextBlock Text="모블공업(주)" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource Sub}" VerticalAlignment="Center" Margin="10,0,0,0"/>
+       <Border Width="1" Background="{DynamicResource Line}" Margin="14,12"/>
+       <Button x:Name="LightModeButton" Content="☀  밝은 모드" Click="LightMode_Click" Height="30" Padding="12,0" FontSize="12" Margin="0,0,6,0"/>
+       <Button x:Name="DarkModeButton" Content="☾  어두운 모드" Click="DarkMode_Click" Height="30" Padding="12,0" FontSize="12"/>
+      </StackPanel>
+      <Grid Grid.Column="1" Width="400" Margin="0,-1,0,0">
+       <Polygon Points="0,0 1,0 0.945,1 0.055,1" Stretch="Fill" Fill="{DynamicResource Card}" Stroke="{DynamicResource Text}" StrokeThickness="1.5"/>
+       <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,2">
+        <TextBlock Text="중앙 서버 관리자" FontSize="21" FontWeight="Bold" Foreground="{DynamicResource Text}" HorizontalAlignment="Center"/>
+        <TextBlock Text="GEAR INSPECTION · CENTRAL SERVER · C# v5 시험" FontSize="9.5" Foreground="{DynamicResource Sub}" HorizontalAlignment="Center"/>
+       </StackPanel>
+      </Grid>
+      <StackPanel Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center">
+       <TextBlock x:Name="HeaderDate" Text="—" FontSize="11.5" Foreground="#B7791F" HorizontalAlignment="Center"/>
+       <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+        <TextBlock x:Name="HeaderAmPm" Text="오전" FontSize="13" Foreground="#B7791F" VerticalAlignment="Bottom" Margin="0,0,8,3"/>
+        <TextBlock x:Name="HeaderTime" Text="--:--" FontFamily="Consolas" FontSize="28" FontStyle="Italic" FontWeight="Bold" Foreground="#C77C0E" VerticalAlignment="Bottom"/>
+       </StackPanel>
+      </StackPanel>
+     </Grid>
+    </Border>
+    <Border Padding="18,10">
+   <Grid>
+    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+    <StackPanel VerticalAlignment="Center">
+     <WrapPanel Margin="0,0,0,0">
+      <Button x:Name="SettingsButton" Content="⚙  설정" Style="{StaticResource BtnNavy}" Click="Settings_Click" Height="36" MinWidth="100" FontSize="13" Margin="0,0,16,0"/>
+      <StackPanel Margin="0,0,16,0" VerticalAlignment="Center"><TextBlock x:Name="StatusText" Text="● 상태 확인 중" FontSize="16" FontWeight="Bold" Foreground="#B7791F"/><TextBlock x:Name="PidText" Text="프로세스 확인 중" Foreground="{DynamicResource Sub}" FontSize="11" Margin="0,2,0,0"/></StackPanel>
+      <TextBlock x:Name="NetworkChip" Text="● 네트워크 확인 중" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource Sub}" VerticalAlignment="Center"/>
+     </WrapPanel>
+    </StackPanel>
+    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+     <Button x:Name="StartButton" Content="▶  서버 실행" Style="{StaticResource BtnGreen}" Click="Start_Click" Height="38" MinWidth="124" FontSize="14" Margin="0,0,8,0"/>
+     <Button x:Name="StopButton" Content="■  서버 종료" Style="{StaticResource BtnRed}" Click="Stop_Click" Height="38" MinWidth="124" FontSize="14" Margin="0,0,8,0"/>
+     <Button x:Name="RestartButton" Content="↻  다시 시작" Style="{StaticResource BtnBlue}" Click="Restart_Click" Height="38" MinWidth="124" FontSize="14" Margin="0,0,14,0"/>
+     <Button Content="라인 관리자 등록" Style="{StaticResource BtnPurple}" Click="Admin_Click" Height="38" MinWidth="130" FontSize="13"/>
+    </StackPanel>
+   </Grid>
+    </Border>
+   </StackPanel>
+  </Border>
+
+  <!-- Settings (IP / port / LAN): hidden until the settings button is pressed -->
+  <Border x:Name="SettingsPanel" Grid.Row="1" Visibility="Collapsed" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="0" Padding="20,16" Margin="20,14,20,0">
+   <StackPanel>
+    <TextBlock x:Name="NetworkText" Text="실제 PC 주소 확인 중" FontWeight="SemiBold" Foreground="{DynamicResource Text}"/>
+    <TextBlock Text="서버는 이 PC의 모든 IP(이더넷, Wi-Fi)에서 동시에 접속을 받습니다. 아래 설정은 서버가 정지한 상태에서 저장하며, 저장해도 Windows IP는 변경되지 않습니다." Foreground="#9A6B12" Margin="0,5,0,0" FontSize="11.5" TextWrapping="Wrap"/>
+    <Grid Margin="0,14,0,0">
+     <Grid.ColumnDefinitions><ColumnDefinition Width="110"/><ColumnDefinition Width="*"/><ColumnDefinition Width="260"/></Grid.ColumnDefinitions>
+     <StackPanel Margin="0,0,14,0"><TextBlock Text="TCP 포트" Foreground="{DynamicResource Sub}" FontSize="11.5" Margin="0,0,0,6"/><TextBox x:Name="PortBox" Text="8004" TextChanged="SettingsChanged" Height="38"/></StackPanel>
+     <StackPanel Grid.Column="1" Margin="0,0,14,0"><TextBlock Text="DB 파일 경로 (시험할 때는 복사한 DB를 지정)" Foreground="{DynamicResource Sub}" FontSize="11.5" Margin="0,0,0,6"/><TextBox x:Name="DbPathBox" TextChanged="SettingsChanged" Height="38"/></StackPanel>
+     <StackPanel Grid.Column="2"><TextBlock Text="접속 범위" Foreground="{DynamicResource Sub}" FontSize="11.5" Margin="0,0,0,6"/><CheckBox x:Name="LanCheck" Content="다른 PC 접속 허용 (LAN)" IsChecked="True" VerticalAlignment="Center" Margin="0,9,0,0" Checked="SettingsChanged" Unchecked="SettingsChanged"/></StackPanel>
+    </Grid>
+    <Grid Margin="0,14,0,0">
+     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+     <StackPanel VerticalAlignment="Center">
+      <TextBlock Text="접속 가능한 주소 (이 PC의 모든 IP · 자동 갱신)" Foreground="{DynamicResource Sub}" FontSize="11.5"/>
+      <TextBlock x:Name="ReachableText" Foreground="#2E7D32" FontFamily="Malgun Gothic" FontSize="14" FontWeight="SemiBold" Margin="0,5,0,0"/>
+      <TextBlock x:Name="ReachableNote" Foreground="#9A6B12" FontSize="11.5" Margin="0,6,0,0" TextWrapping="Wrap" Visibility="Collapsed"/>
+      <TextBlock x:Name="UrlText" Text="—" Foreground="#1F63C6" FontFamily="Malgun Gothic" FontSize="13" Margin="0,8,0,0"/>
+     </StackPanel>
+     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
+      <Button x:Name="SaveButton" Content="설정 저장" Style="{StaticResource BtnBlue}" Click="Save_Click" Height="42" MinWidth="116" FontSize="14" Margin="0,0,8,0"/>
+      <Button Content="저장된 값 불러오기" Click="Reload_Click" Height="42" FontSize="14"/>
+     </StackPanel>
+    </Grid>
+    <TextBlock x:Name="ConfigHint" Text="설정은 서버가 정지한 상태에서 저장하세요." Foreground="{DynamicResource Sub}" FontSize="11.5" Margin="0,12,0,0" TextWrapping="Wrap"/>
+   </StackPanel>
+  </Border>
+
+  <!-- Content: inspection status takes every bit of free height; the log keeps a fixed height -->
+  <Grid Grid.Row="2" Margin="20,14,20,14">
+   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*" MinHeight="250"/><RowDefinition Height="12"/><RowDefinition x:Name="LogRow" Height="200"/></Grid.RowDefinitions>
+
+   <!-- v5: switch between the inspection status and the work log of the worker PC -->
+   <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
+    <Button x:Name="TabInspectButton" Content="검사 현황" Click="TabInspect_Click" Height="34" MinWidth="130" FontSize="14" Margin="0,0,10,0"/>
+    <Button x:Name="TabJobsButton" Content="작업 로그 (공급부 · 적재부)" Click="TabJobs_Click" Height="34" MinWidth="220" FontSize="14"/>
+   </StackPanel>
+
+   <!-- v5: work log (CAM1 supply / CAM3 loading), read from work_jobs and qr_events -->
+   <Grid x:Name="JobsPanel" Grid.Row="1" Visibility="Collapsed">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="470"/></Grid.ColumnDefinitions>
+    <Border Grid.Column="0" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="0" Padding="18,14">
+     <Grid>
+      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+      <Grid Background="{DynamicResource Strip}"><Border Width="4" Background="{DynamicResource Text}" HorizontalAlignment="Left"/><TextBlock Text="작업 로그" FontSize="15" FontWeight="Bold" Margin="12,6"/><TextBlock x:Name="JobsRefreshText" Text="확인 중" HorizontalAlignment="Right" Foreground="{DynamicResource Sub}" FontSize="11.5" VerticalAlignment="Center"/></Grid>
+      <StackPanel Grid.Row="1" Margin="0,8,0,6">
+       <TextBlock x:Name="JobStatSupply" Text="공급부  —" FontSize="14" FontWeight="Bold" Foreground="#3C7A4B"/>
+       <TextBlock x:Name="JobStatLoad" Text="적재부  —" FontSize="14" FontWeight="Bold" Foreground="#1F3A7A" Margin="0,3,0,0"/>
+      </StackPanel>
+      <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,4,0,8">
+       <TextBlock Text="구분" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource Sub}"/>
+       <Button x:Name="StationAllButton" Content="전체" Tag="0" Click="Station_Click" Height="28" MinWidth="64" Padding="10,0" FontSize="12" Margin="0,0,4,0"/><Button x:Name="StationSupplyButton" Content="공급부 (CAM1)" Tag="1" Click="Station_Click" Height="28" Padding="10,0" FontSize="12" Margin="0,0,4,0"/><Button x:Name="StationLoadButton" Content="적재부 (CAM3)" Tag="2" Click="Station_Click" Height="28" Padding="10,0" FontSize="12" Margin="0,0,4,0"/>
+       <CheckBox x:Name="JobProblemCheck" Content="문제만 (실패·중단·오류)" Margin="18,0,0,0" VerticalAlignment="Center" Checked="JobFilter_Changed" Unchecked="JobFilter_Changed"/>
+       <Button Content="CSV로 저장" Click="JobCsv_Click" Margin="18,0,0,0" Padding="12,4" FontSize="12"/>
+       <Button Content="보관 파일 폴더 열기" Click="JobArchive_Click" Margin="8,0,0,0" Padding="12,4" FontSize="12"/>
+      </StackPanel>
+      <Grid Grid.Row="3">
+       <DataGrid x:Name="JobGrid" IsReadOnly="True" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" HeadersVisibility="Column" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource Line2}" Background="{DynamicResource Card}" Foreground="{DynamicResource Text}" BorderBrush="{DynamicResource Line}" BorderThickness="1" RowBackground="{DynamicResource Card}" AlternatingRowBackground="{DynamicResource AltRow}" AlternationCount="2" FontSize="12" RowHeight="32" SelectionMode="Single" SelectionChanged="JobGrid_SelectionChanged" EnableRowVirtualization="True" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+        <DataGrid.RowStyle><Style TargetType="DataGridRow"><Setter Property="ToolTip" Value="{Binding Detail}"/></Style></DataGrid.RowStyle>
+        <DataGrid.Resources>
+         <Style TargetType="DataGridColumnHeader"><Setter Property="Background" Value="{DynamicResource Strip}"/><Setter Property="Foreground" Value="{DynamicResource Text}"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Padding" Value="10,8"/><Setter Property="BorderThickness" Value="0,0,0,1"/><Setter Property="BorderBrush" Value="{DynamicResource Line}"/></Style>
+         <Style TargetType="DataGridCell"><Setter Property="Padding" Value="6,3"/><Setter Property="BorderThickness" Value="0"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="DataGridCell"><Border x:Name="Cb" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}"><ContentPresenter VerticalAlignment="Center" TextElement.Foreground="{DynamicResource Text}"/></Border><ControlTemplate.Triggers><Trigger Property="IsSelected" Value="True"><Setter TargetName="Cb" Property="Background" Value="{DynamicResource Select}"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
+        </DataGrid.Resources>
+        <DataGrid.Columns>
+         <DataGridTextColumn Header="시작 (PC 현지)" Binding="{Binding Time}" Width="120"/>
+         <DataGridTextColumn Header="구분" Binding="{Binding Station}" Width="64"/>
+         <DataGridTextColumn Header="작업" Binding="{Binding Title}" Width="110"/>
+         <DataGridTextColumn Header="상태" Binding="{Binding Status}" Width="70"><DataGridTextColumn.ElementStyle><Style TargetType="TextBlock"><Setter Property="Foreground" Value="{Binding StatusBrush}"/><Setter Property="FontWeight" Value="Bold"/></Style></DataGridTextColumn.ElementStyle></DataGridTextColumn>
+         <DataGridTextColumn Header="칸" Binding="{Binding Slot}" Width="44"/>
+         <DataGridTextColumn Header="재시도" Binding="{Binding Retry}" Width="58"/>
+         <DataGridTextColumn Header="소요" Binding="{Binding Duration}" Width="70"/>
+         <DataGridTextColumn Header="내용" Binding="{Binding Note}" Width="*" MinWidth="160"/>
+        </DataGrid.Columns>
+       </DataGrid>
+       <TextBlock x:Name="EmptyJobsText" Text="" Foreground="{DynamicResource Sub}" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" TextWrapping="Wrap" Margin="15,35,15,10"/>
+      </Grid>
+      <TextBlock x:Name="JobsFootNote" Grid.Row="4" Text="최근 100건 · 작업자 PC가 보낸 기록만 표시 · ⚠ 표시는 순서·시각 확인이 필요한 작업" Foreground="{DynamicResource Mute}" FontSize="11" Margin="0,8,0,0"/>
+     </Grid>
+    </Border>
+    <Border Grid.Column="2" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="0" Padding="16,14">
+     <Grid>
+      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+      <StackPanel><Grid Background="{DynamicResource Strip}"><Border Width="4" Background="{DynamicResource Text}" HorizontalAlignment="Left"/><TextBlock Text="진행 기록" FontSize="15" FontWeight="Bold" Margin="12,6"/></Grid><TextBlock x:Name="JobEventsTitle" Text="왼쪽에서 작업을 선택하세요" Foreground="{DynamicResource Sub}" FontSize="11.5" Margin="0,3,0,8" TextWrapping="Wrap"/></StackPanel>
+      <TextBox Grid.Row="1" x:Name="JobEventsBox" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" FontSize="12" Background="{DynamicResource AltRow}" Foreground="{DynamicResource Text}" BorderBrush="{DynamicResource Line}" BorderThickness="1"/>
+     </Grid>
+    </Border>
+   </Grid>
+
+   <Grid x:Name="InspectionPanel" Grid.Row="1">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="320"/></Grid.ColumnDefinitions>
+    <Border Grid.Column="0" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="0" Padding="18,14">
+     <Grid>
+      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+      <Grid Background="{DynamicResource Strip}"><Border Width="4" Background="{DynamicResource Text}" HorizontalAlignment="Left"/><TextBlock Text="실시간 검사 현황" FontSize="15" FontWeight="Bold" Margin="12,6"/><TextBlock x:Name="InspectionRefreshText" Text="DB 기록 확인 중 · 2초마다 갱신" HorizontalAlignment="Right" Foreground="{DynamicResource Sub}" FontSize="11.5" VerticalAlignment="Center"/></Grid>
+      <WrapPanel Grid.Row="1" Margin="0,10,0,12">
+       <TextBlock x:Name="TotalText" Text="누적 검사  —" Margin="0,0,26,0" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource Text}"/>
+       <TextBlock x:Name="OkText" Text="정상  —" Foreground="#2E7D32" Margin="0,0,26,0" FontSize="16" FontWeight="Bold"/>
+       <TextBlock x:Name="NgText" Text="불량  —" Foreground="#D32F3F" Margin="0,0,26,0" FontSize="16" FontWeight="Bold"/>
+       <TextBlock x:Name="PendingText" Text="검사 중  —" Foreground="#B7791F" Margin="0,0,26,0" FontSize="16" FontWeight="Bold"/>
+       <TextBlock x:Name="FailedText" Text="검사 실패  —" Foreground="#6D4AC2" FontSize="16" FontWeight="Bold"/>
+      </WrapPanel>
+      <Grid Grid.Row="2">
+       <DataGrid x:Name="InspectionGrid" IsReadOnly="True" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" HeadersVisibility="Column" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource Line2}" Background="{DynamicResource Card}" Foreground="{DynamicResource Text}" BorderBrush="{DynamicResource Line}" BorderThickness="1" RowBackground="{DynamicResource Card}" AlternatingRowBackground="{DynamicResource AltRow}" AlternationCount="2" FontSize="12" RowHeight="34" SelectionMode="Single" EnableRowVirtualization="True" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" PreviewKeyDown="InspectionGrid_KeyDown">
+        <DataGrid.RowStyle><Style TargetType="DataGridRow"><Setter Property="ToolTip" Value="{Binding Detail}"/><Setter Property="Cursor" Value="Hand"/><EventSetter Event="PreviewMouseLeftButtonUp" Handler="InspectionRow_Click"/></Style></DataGrid.RowStyle>
+        <DataGrid.Resources>
+         <Style TargetType="DataGridColumnHeader"><Setter Property="Background" Value="{DynamicResource Strip}"/><Setter Property="Foreground" Value="{DynamicResource Text}"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Padding" Value="10,8"/><Setter Property="BorderThickness" Value="0,0,0,1"/><Setter Property="BorderBrush" Value="{DynamicResource Line}"/></Style>
+         <Style TargetType="DataGridCell"><Setter Property="Padding" Value="6,3"/><Setter Property="BorderThickness" Value="0"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="DataGridCell"><Border x:Name="Cb" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}"><ContentPresenter VerticalAlignment="Center" TextElement.Foreground="{DynamicResource Text}"/></Border><ControlTemplate.Triggers><Trigger Property="IsSelected" Value="True"><Setter TargetName="Cb" Property="Background" Value="{DynamicResource Select}"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
+        </DataGrid.Resources>
+        <DataGrid.Columns>
+         <DataGridTextColumn Header="시각 (PC 현지)" Binding="{Binding Time}" Width="108"/>
+         <DataGridTextColumn Header="제품 ID" Binding="{Binding DisplayId}" Width="118"/>
+         <DataGridTextColumn Header="QR" Binding="{Binding Qr}" Width="48"/>
+         <DataGridTextColumn Header="외관" Binding="{Binding Appearance}" Width="76"><DataGridTextColumn.ElementStyle><Style TargetType="TextBlock"><Setter Property="Foreground" Value="{Binding AppearanceBrush}"/><Setter Property="FontWeight" Value="Bold"/></Style></DataGridTextColumn.ElementStyle></DataGridTextColumn>
+         <DataGridTextColumn Header="높이" Binding="{Binding Height}" Width="136"><DataGridTextColumn.ElementStyle><Style TargetType="TextBlock"><Setter Property="Foreground" Value="{Binding HeightBrush}"/><Setter Property="FontWeight" Value="Bold"/></Style></DataGridTextColumn.ElementStyle></DataGridTextColumn>
+         <DataGridTextColumn Header="종합 판정" Binding="{Binding Result}" Width="78"><DataGridTextColumn.ElementStyle><Style TargetType="TextBlock"><Setter Property="Foreground" Value="{Binding ResultBrush}"/><Setter Property="FontWeight" Value="Bold"/></Style></DataGridTextColumn.ElementStyle></DataGridTextColumn>
+         <DataGridTextColumn Header="불량 / 실패 사유" Binding="{Binding Reason}" Width="*" MinWidth="130"/>
+         <DataGridTextColumn Header="검사 사진" Binding="{Binding Photos}" Width="112"/>
+        </DataGrid.Columns>
+       </DataGrid>
+       <TextBlock x:Name="EmptyInspectionText" Text="아직 검사 기록이 없습니다. 검사 결과가 저장되면 여기에 표시됩니다." Foreground="{DynamicResource Sub}" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" TextWrapping="Wrap" Margin="15,35,15,10"/>
+      </Grid>
+      <TextBlock Grid.Row="3" Text="누적은 전체 기간 · 표는 최근 500건 · 작업자 PC의 CAM2 실제 검사 결과 · 줄을 클릭하면 외관·높이 사진이 열립니다" Foreground="{DynamicResource Mute}" FontSize="11" Margin="0,8,0,0"/>
+     </Grid>
+    </Border>
+    <local:InspectionChart x:Name="ResultChart" Grid.Column="2"/>
+   </Grid>
+
+   <Border Grid.Row="3" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="0" Padding="18,12">
+    <Grid>
+     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+     <Grid Margin="0,0,0,8">
+      <StackPanel Orientation="Horizontal"><Border Width="4" Background="{DynamicResource Text}" Margin="0,0,10,0"/><TextBlock Text="서버 로그" FontSize="15" FontWeight="Bold"/><TextBlock x:Name="LogClockText" Text="현재 시간" FontFamily="Malgun Gothic" FontSize="11" Foreground="{DynamicResource Sub}" Margin="14,0,0,0" VerticalAlignment="Center"/></StackPanel>
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"><CheckBox x:Name="FollowCheck" Content="자동 갱신" IsChecked="True" Foreground="{DynamicResource Sub}" Margin="0,0,16,0" VerticalAlignment="Center"/><TextBlock x:Name="DbText" Text="DB 상태 확인 대기" Foreground="{DynamicResource Sub}" FontSize="11.5" VerticalAlignment="Center"/></StackPanel>
+     </Grid>
+     <TextBox Grid.Row="1" x:Name="LogBox" MinLines="3" MinHeight="64" IsReadOnly="True" FontFamily="Malgun Gothic" FontSize="12" AcceptsReturn="True" TextWrapping="NoWrap" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Background="{DynamicResource AltRow}" Foreground="{DynamicResource Text}" BorderBrush="{DynamicResource Line}" BorderThickness="1"/>
+     <Grid Grid.Row="2" Margin="0,8,0,0"><TextBlock x:Name="ActionText" Text="서버 관리자 준비 중" Foreground="{DynamicResource Sub}" FontSize="11.5" TextWrapping="Wrap" VerticalAlignment="Center"/><Button Content="로그 폴더 열기" Click="Folder_Click" HorizontalAlignment="Right" Padding="12,5" FontSize="12"/></Grid>
+    </Grid>
+   </Border>
+  </Grid>
+
+  <!-- Status bar -->
+  <Border Grid.Row="3" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="18,6">
+   <TextBlock Text="관리 창을 닫아도 서버는 계속 실행됩니다. 종료하려면 ‘서버 종료’를 누르세요." Foreground="{DynamicResource Sub}" FontSize="11.5"/>
+  </Border>
+ </Grid>
+</Window>

@@ -1,0 +1,14 @@
+{
+  "role": "central_server",
+  "implementation": "csharp-aspnetcore-v5",
+  "default_bind_host": "127.0.0.1",
+  "default_port": 8004,
+  "admin_dir": "mobile_admin",
+  "advertised_url": "http://127.0.0.1:8004",
+  "require_authentication": true,
+  "heartbeat_timeout_seconds": 30,
+  "heartbeat_check_seconds": 5,
+  "worklog_retention_hours": 6,
+  "worklog_cleanup_minutes": 30,
+  "db_path": "../DB/v5_copy/gear_inspection_v5.db"
+}
